@@ -10,6 +10,15 @@
       (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
     );
   const paths = {
+    bulb: "M8 16c0-3-3-3.5-3-8a7 7 0 0 1 14 0c0 4.5-3 5-3 8Z M9 19h6m-5 3h4m-2-6v-5l2-2m-2 2-2-2",
+    calendar:
+      "M7 2v4m10-4v4M3 9h18M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 15l3 3 5-6",
+    forward: "M4 12h16m-7-7 7 7-7 7",
+    cycle: "M3 10a9 9 0 0 1 15-5l3 3m0-6v6h-6m6 6a9 9 0 0 1-15 5l-3-3m0 6v-6h6",
+    moon: "M21 13a9 9 0 1 1-10-10 8 8 0 0 0 10 10Z",
+    sun: "M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1",
+    upload: "M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5",
+    lock: "M5 10h14v11H5zm3 0V7a4 4 0 1 1 8 0v3m-4 5v2",
     play: "M6 4l13 8-13 8V4Z",
     shuffle:
       "M3 6h2c5 0 9 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 3.5-1.7 5-3.8m4-4.6C15.5 7.5 17 6 19 6h2m-3-3 3 3-3 3",
@@ -88,7 +97,8 @@
     badge,
     state,
     db,
-    page = "home",
+    page = "dashboard",
+    book,
     lastTick = 0,
     shownReport = null,
     restoreCandidate = null;
@@ -106,10 +116,7 @@
   // 题目来自仓库。浏览器仅保存以题号关联的个人资料和作答快照。
   function openStore() {
     return new Promise((resolve, reject) => {
-      const request = indexedDB.open(
-        "gx-wrong-book-v1:" + location.pathname.replace(/index\.html$/, ""),
-        1,
-      );
+      const request = indexedDB.open("gx-wrong-book-v1:" + location.pathname.replace(/index\.html$/, ""), 1);
       request.onupgradeneeded = () => request.result.createObjectStore("profiles");
       request.onerror = () => reject(request.error);
       request.onsuccess = () => {
@@ -121,7 +128,7 @@
     });
   }
   function save() {
-    if (!db) return;
+    if (!db || !bank.length) return;
     const failed = () => fail("保存失败，请先在“数据备份”中导出当前记录。");
     try {
       const tx = db.transaction("profiles", "readwrite");
@@ -301,7 +308,7 @@
     const subjects = unique(bank.map((q) => q.subject));
     return `<section class="hero">
       <div class="hero-body">
-        <div class="row"><h1>广西专业课</h1>${badge}</div>
+        <div class="row"><h1>行测</h1>${badge}</div>
         <p>${
           current
             ? `上次练习已完成 <b>${answered(current)} / ${current.ids.length}</b> 题`
@@ -453,7 +460,7 @@
     const s = state.current,
       n = s.index;
     return `<header class="page-title row spread">
-      <div class="row title-left">${button("home", icon("back", 21), "icon-only", 'aria-label="返回首页"')}
+      <div class="row title-left">${button("home", icon("back", 21), "icon-only", 'aria-label="返回行测"')}
         <h1>${esc(s.title)}</h1>${badge}<small>${modes[s.mode]}${s.shuffle ? " · 选项乱序已开启" : ""}</small>
       </div>${layoutChooser()}</header>
       <div class="mobile-mode">${automatic(s) ? "逐题练习 · 单选即判，多选需确认" : "整组练习 · 交卷前可修改答案"}</div>
@@ -475,7 +482,7 @@
     const rows = onlyWrong ? wrong : s.ids;
     return `<header class="page-title row spread">
       <div class="row title-left">${button("history", icon("back", 21), "icon-only", 'aria-label="返回练习记录"')}<h1>练习报告</h1>${badge}</div>
-      ${button("home", "返回首页", "quiet")}</header>
+      ${button("home", "返回行测", "quiet")}</header>
       <div class="card report-head">
         <div class="row spread"><h2>${esc(s.title)} · 共 ${s.ids.length} 题</h2><small>${date(s.finished)}</small></div>
         ${statsHtml([
@@ -571,35 +578,91 @@
       </section>`;
   }
 
+  const studyPages = ["idioms", "compare", "drill", "summary"];
+  const routes = {
+    dashboard: "",
+    home: "xingce",
+    library: "library",
+    history: "history",
+    practice: "practice",
+    report: "report",
+    idioms: "idioms",
+    compare: "compare",
+    drill: "drill",
+    summary: "summary",
+  };
+  function currentRoute() {
+    const [key, id] = location.hash.slice(1).split("/");
+    const target = Object.keys(routes).find((p) => routes[p] === key) || "dashboard";
+    if (target === "report" && !shownReport) return "history";
+    if (target === "practice" && !state.current) return "home";
+    if (studyPages.includes(target) && !book.canOpen(target, id)) return "idioms";
+    return target;
+  }
   function render(top = false) {
     stopClock();
     if (page === "practice" && !state.current) page = "home";
     document.body.className = page;
     document.documentElement.dataset.theme = state.prefs.theme;
     document.documentElement.style.setProperty("--size", state.prefs.font + "px");
-    document
-      .querySelectorAll("nav button")
-      .forEach((b) =>
-        b.classList.toggle("tab-active", b.dataset.action === (page === "report" ? "history" : page)),
-      );
+    const section = studyPages.includes(page) ? "idioms" : page === "dashboard" ? "dashboard" : "home";
+    document.title = { dashboard: "", home: "行测 · ", idioms: "成语本 · " }[section] + "我的自习室";
+    for (const b of document.querySelectorAll("nav button")) {
+      const active = b.dataset.action === section;
+      b.classList.toggle("tab-active", active);
+      if (active) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    }
+    const night = state.prefs.theme === "dark";
+    const label = night ? "切换到日间模式" : "切换到夜间模式";
     $("#tools").innerHTML =
-      button("help", icon("help", 17) + "如何加题", "quiet help") +
+      button(
+        "theme",
+        icon(night ? "sun" : "moon", 19),
+        "theme-toggle",
+        `aria-label="${label}" title="${label}"`,
+      ) +
       button("settings", icon("settings", 19) + "<span>设置</span>", "tool-settings", 'aria-label="设置"');
-    main.innerHTML = {
-      home: homeView,
-      practice: practiceView,
-      library: libraryView,
-      report: reportView,
-      history: historyView,
-    }[page]();
+    if (section === "home" && !bank.length) {
+      main.innerHTML = '<p class="notice">行测题库暂时无法读取，请刷新页面重试。</p>';
+      return;
+    }
+    const links = ["home", "library", "history"].includes(page)
+      ? `<div class="study-links spread"><div class="row">
+      ${[
+        ["home", "练习中心"],
+        ["library", "我的题库"],
+        ["history", "练习记录"],
+      ]
+        .map(([key, label]) => button(key, label, key === page ? "active" : ""))
+        .join("")}</div>
+      ${button("help", icon("help", 17) + "如何加题", "quiet")}</div>`
+      : "";
+    main.innerHTML =
+      links +
+      (section === "idioms"
+        ? book.view(page)
+        : {
+            dashboard: () => dashboardView({ state, bank, book, group, icon, button, answered, demo }),
+            home: homeView,
+            practice: practiceView,
+            library: libraryView,
+            report: reportView,
+            history: historyView,
+          }[page]());
     if (page === "library") showResults();
     if (top) window.scrollTo(0, 0);
     tick();
   }
-  function go(where) {
+  function go(where, id = "", push = true) {
     stopClock();
     close();
     page = where;
+    if (push) {
+      const hash = routes[where] + (id ? "/" + id : "");
+      if (location.hash.slice(1) !== hash)
+        history.pushState(null, "", location.pathname + location.search + (hash ? "#" + hash : ""));
+    }
     render(true);
     save();
     if (page === "practice" && state.prefs.layout === "list" && state.current.index)
@@ -686,8 +749,7 @@
       const cur = num.querySelector(".now");
       if (
         cur &&
-        (cur.offsetTop < num.scrollTop ||
-          cur.offsetTop + cur.offsetHeight > num.clientHeight + num.scrollTop)
+        (cur.offsetTop < num.scrollTop || cur.offsetTop + cur.offsetHeight > num.clientHeight + num.scrollTop)
       )
         num.scrollTop = cur.offsetTop - 10;
     }
@@ -741,16 +803,16 @@
   function settings() {
     const p = state.prefs;
     popup(
-      "练习设置",
+      "学习设置",
       `<form id="preferences">
       ${field("font", "题目字号", choice("font", { 16: "小", 17: "标准", 18: "大", 20: "特大" }, p.font))}
       ${field("dark", "夜间模式", check("dark", p.theme === "dark"))}
-      ${field("split", "宽屏时左右分开显示材料和题目", check("split", p.split))}
+      ${field("split", "行测宽屏材料分栏", check("split", p.split))}
       ${field("streak", "连续答对几次标为已掌握", number("streak", p.streak))}
-      ${field("frequent", "累计错几次列入高频错题", number("frequent", p.frequent))}
+      ${field("frequent", "行测累计错几次列入高频错题", number("frequent", p.frequent))}
       <div class="intervals"><b>下次复习间隔（天）</b><div class="row spread">${["答错", "答对一次", "继续答对", "已掌握"].map((label, i) => `<label>${label}${number("day" + i, p.days[i], 365)}</label>`).join("")}</div></div>
-      <p class="hint">掌握和间隔规则从下一次判分起生效。练习模式和选项顺序在每组开始前设置。</p>
-      <footer class="row spread">${button("backup", icon("db", 17) + "数据备份", "blue")}${button("save-settings", "保存设置", "btn primary")}</footer>
+      <p class="hint">字号、夜间模式、掌握标准和复习间隔适用于行测和成语本。新间隔从下一次判分起生效。</p>
+      <footer class="row spread">${button("data", icon("db", 17) + "数据备份", "blue")}${button("save-settings", "保存设置", "btn primary")}</footer>
       </form>`,
     );
   }
@@ -772,7 +834,7 @@
   }
   function backup() {
     popup(
-      "数据备份",
+      "行测数据备份",
       `<p class="prose">练习记录、笔记、收藏和设置保存在当前浏览器。更换设备或清理浏览器前，请先导出备份。</p>
       <p class="notice">${demo ? "当前为示例题库。示例记录与正式题库分开保存。" : "当前为正式题库。"}<br>本机有 ${state.history.length} 份练习报告，${Object.values(state.marks).filter((m) => m.note).length} 条笔记。</p>
       <input type="file" id="restore" accept=".json,application/json" hidden>
@@ -780,9 +842,7 @@
     );
   }
   function download() {
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }),
-    );
+    const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = url;
     link.download = "错题本-" + kind + "-" + Date.now() + ".json";
@@ -811,7 +871,7 @@
     popup(
       "如何加题",
       `<p class="prose">把题目截图或文字发给有仓库访问权限的 Codex，并附上下面这段话。</p>
-      <div class="notice prose" id="prompt">请把这些错题加入 fanyaozhi/fanyaozhi.github.io 的正式题库。按科目和章节归类，保留原题，核对答案，补充解析和易错点。无法核实的内容先问我。检查重复和格式后，提交并更新网站。</div>
+      <div class="notice prose" id="prompt">请把这些错题加入 fanyaozhi/fanyaozhi.github.io 的行测正式题库。按科目和章节归类，保留原题，核对答案，补充解析和易错点。无法核实的内容先问我。检查重复和格式后，提交并更新网站。</div>
       <p class="hint">这里是公开网站，题目、答案和解析会公开。请先移除姓名等隐私信息，只收录允许分享的内容。个人笔记只保存在浏览器中。</p>
       <div class="row spread"><a href="https://github.com/fanyaozhi/fanyaozhi.github.io" target="_blank" rel="noreferrer">查看题库仓库 ↗</a>${button("copy", icon("copy", 16) + "复制提示词", "btn primary")}</div>`,
     );
@@ -822,12 +882,28 @@
     const d = b.dataset,
       key = d.action,
       i = Number(d.to);
+    if (key.startsWith("i-")) return book.handle(b);
     const article = b.closest("[data-index].question");
     if (article) activate(Number(article.dataset.index));
     switch (key) {
       case "close":
         close();
         break;
+      case "theme":
+        state.prefs.theme = state.prefs.theme === "dark" ? "light" : "dark";
+        save();
+        render();
+        break;
+      case "data":
+        popup(
+          "数据备份",
+          `<p class="hint">两个板块的学习记录分别保存在当前浏览器，请按需导出或恢复。</p>
+        ${button("backup", icon("checkbook") + "行测练习记录与设置" + icon("right"), "shortcut", bank.length ? "" : "disabled")}
+        ${button("i-data", icon("book") + "成语本与私人原题" + icon("right"), "shortcut")}`,
+        );
+        break;
+      case "dashboard":
+      case "idioms":
       case "home":
       case "history":
         go(key);
@@ -878,7 +954,7 @@
       case "pause":
         popup(
           "已暂停",
-          `<p>本次用时 ${clock(Quiz.summary(state.current).ms)}，进度已保留。</p><div class="row spread">${button("home", "返回首页", "btn plain")}${button("close", "继续练习", "btn primary")}</div>`,
+          `<p>本次用时 ${clock(Quiz.summary(state.current).ms)}，进度已保留。</p><div class="row spread">${button("home", "返回行测", "btn plain")}${button("close", "继续练习", "btn primary")}</div>`,
         );
         break;
       case "layout":
@@ -982,15 +1058,21 @@
       case "help":
         help();
         break;
-      case "copy":
-        navigator.clipboard?.writeText($("#prompt").textContent).then(
-          () => (b.textContent = "已复制"),
-          () => (b.textContent = "请手动复制"),
-        );
+      case "copy": {
+        const prompt = $("#prompt");
+        const fallback = () => {
+          prompt.hidden = false;
+          b.textContent = "请手动复制上方文字";
+        };
+        if (navigator.clipboard)
+          navigator.clipboard.writeText(prompt.textContent).then(() => (b.textContent = "已复制"), fallback);
+        else fallback();
         break;
+      }
     }
   }
   function bind() {
+    window.addEventListener("popstate", () => go(currentRoute(), "", false));
     document.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-action]");
       if (b && !b.disabled) handle(b);
@@ -1064,9 +1146,14 @@
       },
       { passive: true },
     );
+    let renderedDay = Quiz.after(0);
     document.addEventListener("visibilitychange", () => {
       tick();
       if (document.hidden) save();
+      else if (renderedDay !== Quiz.after(0)) {
+        renderedDay = Quiz.after(0);
+        if (!dialog.open && ["dashboard", "home", "idioms"].includes(page)) render();
+      }
     });
     window.addEventListener("pagehide", () => {
       stopClock();
@@ -1087,24 +1174,26 @@
       const files = Quiz.files(await read("bank.json"));
       demo = !files.length;
       const groups = await Promise.all((demo ? ["examples.json"] : files).map(read));
-      if (groups.some((rows) => !Array.isArray(rows) || !rows.length))
-        throw Error("题库分组为空或格式错误");
+      if (groups.some((rows) => !Array.isArray(rows) || !rows.length)) throw Error("题库分组为空或格式错误");
       bank = Quiz.validate(groups.flat(), demo);
       byId = new Map(bank.map((q) => [q.id, q]));
       kind = demo ? "examples" : "gx-course";
       badge = demo ? '<span class="demo-tag">示例题库</span>' : "";
     } catch (e) {
-      main.textContent =
-        location.protocol === "file:"
-          ? "请通过 GitHub Pages 或本地 HTTP 服务打开错题本。"
-          : "题库加载失败，请刷新后重试。";
-      fail(e.message);
-      return;
+      if (location.protocol === "file:") {
+        main.textContent = "请通过 GitHub Pages 或本地 HTTP 服务打开自习室。";
+        return;
+      }
+      // 行测题库出错时，仍可使用成语本，也不要写入或清理旧行测进度。
+      bank = [];
+      byId = new Map();
+      kind = "unavailable";
+      fail("行测题库加载失败。" + e.message);
     }
     state = { version: 1, kind, marks: {}, current: null, history: [], prefs: Quiz.preferences() };
     try {
       const local = await openStore();
-      if (local) {
+      if (local && bank.length) {
         state = Quiz.checkedState(local, kind);
         syncBank();
       }
@@ -1112,6 +1201,26 @@
       db = null;
       fail("浏览器未能读取本地数据。当前为临时模式，离开前请在设置中导出备份。");
     }
+    book = createIdiomBook({
+      $,
+      esc,
+      attr,
+      icon,
+      button,
+      popup,
+      close,
+      toast,
+      go,
+      render,
+      fail,
+      date,
+      read,
+      dialog,
+      prefs: () => state.prefs,
+      page: () => page,
+    });
+    await book.load(db);
+    page = currentRoute();
     bind();
     render();
   }

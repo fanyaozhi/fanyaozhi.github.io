@@ -172,8 +172,9 @@ const Quiz = (() => {
     if (s.finished || !pick || s.grades[id]) return;
     const right = pick === q.answer;
     s.grades[id] = { pick, answer: q.answer, right };
-    const m = (state.marks[id] ||= {}),
-      p = state.prefs;
+    record((state.marks[id] ||= {}), right, state.prefs, now);
+  }
+  function record(m, right, p, now = Date.now()) {
     m.attempts = (m.attempts || 0) + 1;
     m.wrong = (m.wrong || 0) + Number(!right);
     m.streak = right ? (m.streak || 0) + 1 : 0;
@@ -294,6 +295,7 @@ const Quiz = (() => {
     create,
     select,
     grade,
+    record,
     finish,
     summary,
     previous,
