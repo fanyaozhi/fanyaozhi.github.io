@@ -1,6 +1,22 @@
 "use strict";
 const IdiomData = (() => {
   const empty = () => ({ version: 1, kind: "idiom-pack", groups: [], originals: [] });
+  // 仅用于读取旧版个人记录，保留编号，不再提供这些组的词条和练习。
+  const retired = new Set([
+    "zhong-wang",
+    "yi-wei",
+    "fei-yi",
+    "yu-fang",
+    "zhi-yi",
+    "zhi-ben",
+    "tan-tu",
+    "qu-yi",
+    "zhi-hui",
+    "yi-ci",
+    "geng-xin",
+    "bu-bian",
+  ]);
+  const isRetired = (id) => retired.has(id);
 
   function check(ok, message) {
     if (!ok) throw Error(message);
@@ -103,12 +119,12 @@ const IdiomData = (() => {
     check(matches[prefix[1]], label + " 截图文件与格式不符");
   }
 
-  function original(row, i, groups) {
+  function original(row, i, groups, saved) {
     const label = "第 " + (i + 1) + " 道原题";
     fields(row, ["id", "groupId", "text", "image", "answer", "picked", "focus"], label);
     const result = { id: id(row.id, label), groupId: id(row.groupId, label + " 对应成语组") };
     const target = groups.get(result.groupId);
-    check(target, label + " 引用了不存在的成语组");
+    check(target || (saved && isRetired(result.groupId)), label + " 引用了不存在的成语组");
     if (Object.hasOwn(row, "text")) result.text = text(row.text, label + " 原文");
     if (Object.hasOwn(row, "image")) {
       validateImage(row.image, label);
@@ -118,8 +134,12 @@ const IdiomData = (() => {
     for (const key of ["answer", "picked"]) {
       if (Object.hasOwn(row, key)) result[key] = text(row[key], label + " " + key);
     }
-    const terms = target.words.map((w) => w.term);
+    const terms = target?.words.map((w) => w.term) || [];
     if (Object.hasOwn(row, "focus")) {
+      if (!target) {
+        check(Array.isArray(row.focus) && row.focus.length <= 8, label + " 重点词无效");
+        for (const word of row.focus) terms.push(text(word, label + " 重点词"));
+      }
       result.focus = names(row.focus, terms, 1, label + " 重点词");
     } else {
       const focus = [...new Set([result.answer, result.picked].filter((word) => terms.includes(word)))];
@@ -153,12 +173,14 @@ const IdiomData = (() => {
       for (const row of validateGroups(pack.groups)) {
         if (insert(groups, row, "成语组")) result.groups.push(row);
       }
-      pack.originals.forEach((row, i) => insert(originals, original(row, i, groups), "原题"));
     }
+    oldPack.originals.forEach((row, i) => insert(originals, original(row, i, groups, true), "原题"));
+    newPack.originals.forEach((row, i) => insert(originals, original(row, i, groups, false), "原题"));
     result.originals = [...originals.values()];
     return result;
   }
 
-  return { validateGroups, empty, merge, maxImageBytes };
+  const restore = (publicGroups, saved) => merge(publicGroups, saved, empty());
+  return { validateGroups, empty, merge, restore, isRetired, maxImageBytes };
 })();
 if (typeof module !== "undefined") module.exports = IdiomData;

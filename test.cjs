@@ -2,22 +2,38 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const Q = require("./core.js");
-const { demo } = require("./check-questions.cjs");
-const [one, multi, judge] = demo;
-const map = new Map(demo.map((q) => [q.id, q]));
+const questions = Q.validate(
+  ["single", "multiple", "judge"].map((type, i) => ({
+    id: `test-${i}`,
+    type,
+    subject: "科目",
+    chapter: "章节",
+    stem: `题干${i + 1}`,
+    options: type === "judge" ? ["正确", "错误"] : [1, 2, 3, 4].map((n) => `选项${n}`),
+    answer: type === "multiple" ? ["A", "C"] : ["B"],
+    analysis: "解析",
+  })),
+);
+const [one, multi, judge] = questions;
+const map = new Map(questions.map((q) => [q.id, q]));
 const fresh = () => ({
   kind: "examples",
   version: 1,
   history: [],
   marks: {},
   prefs: Q.preferences(),
-  current: Q.create(demo, "测试", "each", true),
+  current: Q.create(questions, "测试", "each", true),
 });
 function answer(state, q, canonical) {
   const s = state.current;
   for (const letter of Q.display(s.order[q.id], canonical)) Q.select(s, q, letter);
   Q.grade(state, q);
 }
+test("校验公开题库，允许正式题和示例题均为空", () => {
+  require("./check-questions.cjs");
+  assert.deepEqual(Q.validate([]), []);
+  assert.deepEqual(Q.validate([], true), []);
+});
 test("打乱选项后的判分、解析和备份按题目原序关联", () => {
   const state = fresh(),
     s = state.current;
@@ -46,7 +62,7 @@ test("多选漏选或多选均不得分，未答单独统计", () => {
     answer(state, one, "B");
     const report = Q.summary(Q.finish(state, map));
     assert.deepEqual(report.wrong, [multi.id]);
-    assert.equal(report.skipped.length, 8);
+    assert.deepEqual(report.skipped, [judge.id]);
     assert.equal(report.percent, "50%");
     assert.equal(state.marks[judge.id], undefined);
     assert.equal(state.marks[multi.id].attempts, 1);
@@ -54,7 +70,7 @@ test("多选漏选或多选均不得分，未答单独统计", () => {
 });
 test("整组练习先改选再交卷，已选多选可以撤销", () => {
   const state = fresh(),
-    s = (state.current = Q.create(demo, "整组", "all"));
+    s = (state.current = Q.create(questions, "整组", "all"));
   Q.select(s, one, "A");
   Q.select(s, one, "B");
   Q.select(s, multi, "A");
@@ -62,7 +78,7 @@ test("整组练习先改选再交卷，已选多选可以撤销", () => {
   assert.deepEqual(s.grades, {});
   const report = Q.summary(Q.finish(state, map));
   assert.equal(report.percent, "100%");
-  assert.equal(report.skipped.length, 9);
+  assert.deepEqual(report.skipped, [multi.id, judge.id]);
   assert.equal(state.marks[multi.id], undefined);
   assert.equal(Q.previous(state.history, one.id).pick, "B");
 });

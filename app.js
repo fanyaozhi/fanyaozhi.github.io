@@ -91,10 +91,8 @@
     toastTimeout = setTimeout(() => (t.hidden = true), 2250);
   }
   let bank,
-    demo,
     byId,
     kind,
-    badge,
     state,
     db,
     page = "dashboard",
@@ -128,12 +126,13 @@
     });
   }
   function save() {
-    if (!db || !bank.length) return;
+    if (!db || kind === "unavailable") return;
     const failed = () => fail("保存失败，请先在“数据备份”中导出当前记录。");
     try {
       const tx = db.transaction("profiles", "readwrite");
       tx.onabort = failed;
       tx.objectStore("profiles").put(state, kind);
+      tx.commit?.();
     } catch {
       failed();
     }
@@ -288,6 +287,11 @@
     return (n ? "正确率 " + Math.round(100 * (1 - w / n)) + "% · " : "") + rows.length + " 题";
   }
   function homeView() {
+    if (!bank.length)
+      return `<section class="hero"><div class="hero-body">
+      <h1>行测</h1><p>还没有收录行测题目。</p>
+      <div class="row hero-actions">${button("help", icon("plus", 17) + "如何添加错题", "btn primary")}</div>
+      </div></section>`;
     const total = bank.length,
       queue = group("due"),
       mastered = group("mastered").length,
@@ -308,12 +312,12 @@
     const subjects = unique(bank.map((q) => q.subject));
     return `<section class="hero">
       <div class="hero-body">
-        <div class="row"><h1>行测</h1>${badge}</div>
+        <div class="row"><h1>行测</h1></div>
         <p>${
           current
             ? `上次练习已完成 <b>${answered(current)} / ${current.ids.length}</b> 题`
             : queue.length
-              ? `今天有 <b>${queue.length}</b> 道题待复习${demo ? "，先用示例题试一试。" : "。"}`
+              ? `今天有 <b>${queue.length}</b> 道题待复习。`
               : "今天的复习已完成，可以随机巩固一下。"
         }</p>
         <div class="row hero-actions">
@@ -461,7 +465,7 @@
       n = s.index;
     return `<header class="page-title row spread">
       <div class="row title-left">${button("home", icon("back", 21), "icon-only", 'aria-label="返回行测"')}
-        <h1>${esc(s.title)}</h1>${badge}<small>${modes[s.mode]}${s.shuffle ? " · 选项乱序已开启" : ""}</small>
+        <h1>${esc(s.title)}</h1><small>${modes[s.mode]}${s.shuffle ? " · 选项乱序已开启" : ""}</small>
       </div>${layoutChooser()}</header>
       <div class="mobile-mode">${automatic(s) ? "逐题练习 · 单选即判，多选需确认" : "整组练习 · 交卷前可修改答案"}</div>
       <div class="workspace"><div class="papers">
@@ -481,7 +485,7 @@
       { right, wrong, skipped, percent, ms } = Quiz.summary(s);
     const rows = onlyWrong ? wrong : s.ids;
     return `<header class="page-title row spread">
-      <div class="row title-left">${button("history", icon("back", 21), "icon-only", 'aria-label="返回练习记录"')}<h1>练习报告</h1>${badge}</div>
+      <div class="row title-left">${button("history", icon("back", 21), "icon-only", 'aria-label="返回练习记录"')}<h1>练习报告</h1></div>
       ${button("home", "返回行测", "quiet")}</header>
       <div class="card report-head">
         <div class="row spread"><h2>${esc(s.title)} · 共 ${s.ids.length} 题</h2><small>${date(s.finished)}</small></div>
@@ -502,7 +506,10 @@
       ${button("sheet", icon("grid", 19) + " 答题卡", "mobile-review")}`;
   }
   function libraryView() {
-    return `<header class="page-title row spread"><div class="row"><h1>我的题库</h1>${badge}</div>
+    if (!bank.length)
+      return `<header class="page-title"><h1>我的题库</h1></header>
+      <section class="card panel">${empty("还没有收录题目，添加后可以按科目和章节练习。", "help", "如何添加错题")}</section>`;
+    return `<header class="page-title row spread"><div class="row"><h1>我的题库</h1></div>
       ${button("filtered", icon("play", 16) + "开始练习", "btn primary", 'id="start-filtered"')}</header>
       <section class="card panel">
       <div class="row filters"><label class="search">${icon("search")}<input id="search" type="search" value="${esc(filter.search)}" placeholder="搜索题干、知识点或笔记" aria-label="搜索题目"></label>
@@ -559,7 +566,7 @@
     return `<div class="empty">${icon("checkbook", 38)}<p>${esc(text)}</p>${button(action, label, "btn outline")}</div>`;
   }
   function historyView() {
-    return `<header class="page-title row spread"><div class="row"><h1>练习记录</h1>${badge}</div>${button("backup", icon("db", 16) + "数据备份", "quiet")}</header>
+    return `<header class="page-title row spread"><div class="row"><h1>练习记录</h1></div>${button("backup", icon("db", 16) + "数据备份", "quiet")}</header>
       <section class="card panel">
       ${state.current ? `<div class="row spread history-row"><b>${esc(state.current.title)} · 进行中</b>${button("resume", "继续练习", "btn primary")}</div>` : ""}
       ${state.history
@@ -574,7 +581,7 @@
           );
         })
         .join("")}
-      ${!state.history.length && !state.current ? empty("交卷后，可以在这里回看每次练习的答案与解析。", "home", "去练习") : ""}
+      ${!state.history.length && !state.current ? empty("交卷后，可以在这里回看每次练习的答案与解析。", bank.length ? "home" : "help", bank.length ? "去练习" : "如何添加错题") : ""}
       </section>`;
   }
 
@@ -623,7 +630,7 @@
         `aria-label="${label}" title="${label}"`,
       ) +
       button("settings", icon("settings", 19) + "<span>设置</span>", "tool-settings", 'aria-label="设置"');
-    if (section === "home" && !bank.length) {
+    if (section === "home" && kind === "unavailable") {
       main.innerHTML = '<p class="notice">行测题库暂时无法读取，请刷新页面重试。</p>';
       return;
     }
@@ -636,21 +643,21 @@
       ]
         .map(([key, label]) => button(key, label, key === page ? "active" : ""))
         .join("")}</div>
-      ${button("help", icon("help", 17) + "如何加题", "quiet")}</div>`
+      ${bank.length ? button("help", icon("help", 17) + "如何加题", "quiet") : ""}</div>`
       : "";
     main.innerHTML =
       links +
       (section === "idioms"
         ? book.view(page)
         : {
-            dashboard: () => dashboardView({ state, bank, book, group, icon, button, answered, demo }),
+            dashboard: () => dashboardView({ state, bank, book, group, icon, button, answered }),
             home: homeView,
             practice: practiceView,
             library: libraryView,
             report: reportView,
             history: historyView,
           }[page]());
-    if (page === "library") showResults();
+    if (page === "library" && bank.length) showResults();
     if (top) window.scrollTo(0, 0);
     tick();
   }
@@ -836,7 +843,7 @@
     popup(
       "行测数据备份",
       `<p class="prose">练习记录、笔记、收藏和设置保存在当前浏览器。更换设备或清理浏览器前，请先导出备份。</p>
-      <p class="notice">${demo ? "当前为示例题库。示例记录与正式题库分开保存。" : "当前为正式题库。"}<br>本机有 ${state.history.length} 份练习报告，${Object.values(state.marks).filter((m) => m.note).length} 条笔记。</p>
+      <p class="notice">本机有 ${state.history.length} 份练习报告，${Object.values(state.marks).filter((m) => m.note).length} 条笔记。</p>
       <input type="file" id="restore" accept=".json,application/json" hidden>
       <div class="row spread">${button("import", "从备份恢复", "btn plain")}${button("export", icon("download", 17) + "导出备份", "btn primary")}</div>`,
     );
@@ -898,7 +905,7 @@
         popup(
           "数据备份",
           `<p class="hint">两个板块的学习记录分别保存在当前浏览器，请按需导出或恢复。</p>
-        ${button("backup", icon("checkbook") + "行测练习记录与设置" + icon("right"), "shortcut", bank.length ? "" : "disabled")}
+        ${button("backup", icon("checkbook") + "行测练习记录与设置" + icon("right"), "shortcut", kind === "unavailable" ? "disabled" : "")}
         ${button("i-data", icon("book") + "成语本与私人原题" + icon("right"), "shortcut")}`,
         );
         break;
@@ -1172,13 +1179,12 @@
   async function start() {
     try {
       const files = Quiz.files(await read("bank.json"));
-      demo = !files.length;
-      const groups = await Promise.all((demo ? ["examples.json"] : files).map(read));
+      const groups = await Promise.all(files.map(read));
       if (groups.some((rows) => !Array.isArray(rows) || !rows.length)) throw Error("题库分组为空或格式错误");
-      bank = Quiz.validate(groups.flat(), demo);
+      bank = Quiz.validate(groups.flat());
       byId = new Map(bank.map((q) => [q.id, q]));
-      kind = demo ? "examples" : "gx-course";
-      badge = demo ? '<span class="demo-tag">示例题库</span>' : "";
+      // 没有正式题时沿用旧浏览器的设置和历史记录，不再加载示例题。
+      kind = files.length ? "gx-course" : "examples";
     } catch (e) {
       if (location.protocol === "file:") {
         main.textContent = "请通过 GitHub Pages 或本地 HTTP 服务打开自习室。";
@@ -1193,7 +1199,7 @@
     state = { version: 1, kind, marks: {}, current: null, history: [], prefs: Quiz.preferences() };
     try {
       const local = await openStore();
-      if (local && bank.length) {
+      if (local && kind !== "unavailable") {
         state = Quiz.checkedState(local, kind);
         syncBank();
       }

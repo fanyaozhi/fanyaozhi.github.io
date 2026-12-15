@@ -1,6 +1,6 @@
 "use strict";
 // 按组排期，记录实际题干和选项，让增加新题后的历史回看保留原貌。
-const IdiomStudy = ((quiz) => {
+const IdiomStudy = ((quiz, data) => {
   const fresh = () => ({ version: 1, kind: "idiom-study", marks: {}, history: [], current: null });
   const terms = (g) => g.words.map((w) => w.term);
   const due = (state, group) => !(state.marks[group.id]?.due > Date.now());
@@ -41,19 +41,22 @@ const IdiomStudy = ((quiz) => {
     const next = fresh();
     next.marks = quiz.checkedState({ ...raw, history: [], current: null }, next.kind).marks;
     const byId = new Map(groups.map((g) => [g.id, g]));
-    if (Object.keys(next.marks).some((id) => !byId.has(id))) fail();
+    if (Object.keys(next.marks).some((id) => !byId.has(id) && !data.isRetired(id))) fail();
     function readRow(row, done) {
       const g = byId.get(row?.id);
       if (
-        !g ||
+        (!g && !data.isRetired(row?.id)) ||
         typeof row.sentence !== "string" ||
         !Array.isArray(row.options) ||
         row.options.length < 2 ||
+        row.options.length > 8 ||
         new Set(row.options).size !== row.options.length ||
-        row.options.some((word) => !terms(g).includes(word))
+        row.options.some(
+          (word) => typeof word !== "string" || !word.trim() || (g && !terms(g).includes(word)),
+        )
       )
         fail();
-      const out = { id: g.id, sentence: row.sentence, options: row.options };
+      const out = { id: row.id, sentence: row.sentence, options: row.options };
       if (done) {
         if (
           !out.options.includes(row.pick) ||
@@ -67,7 +70,7 @@ const IdiomStudy = ((quiz) => {
         Object.assign(out, { pick: row.pick, answer: row.answer, time: row.time, reason: row.reason });
       } else if (
         row.pick ||
-        !g.drills.some((d) => d.sentence === row.sentence && out.options.includes(d.answer))
+        (g && !g.drills.some((d) => d.sentence === row.sentence && out.options.includes(d.answer)))
       )
         fail();
       return out;
@@ -84,11 +87,22 @@ const IdiomStudy = ((quiz) => {
         c.index >= c.rows.length
       )
         fail();
-      const rows = c.rows.map((r, i) => readRow(r, i < c.index || (i === c.index && !!r?.pick)));
-      next.current = { rows, title: c.title, index: c.index };
+      // 已答记录仍在 history。只从未结束的练习中排除下线组，保留私人组的进度。
+      const rows = [];
+      let index = 0;
+      c.rows.forEach((r, i) => {
+        const row = readRow(r, i < c.index || (i === c.index && !!r?.pick));
+        if (!byId.has(row.id)) return;
+        rows.push(row);
+        if (i < c.index) index++;
+      });
+      if (index < rows.length) next.current = { rows, title: c.title, index };
     }
     return next;
   }
   return { fresh, check, terms, begin, answer, active, due, focusWords };
-})(typeof module === "undefined" ? Quiz : require("./core.js"));
+})(
+  typeof module === "undefined" ? Quiz : require("./core.js"),
+  typeof module === "undefined" ? IdiomData : require("./idiom-data.js"),
+);
 if (typeof module !== "undefined") module.exports = IdiomStudy;

@@ -57,7 +57,6 @@ function createIdiomBook({
   async function load(storage) {
     try {
       library = IdiomData.validateGroups(await read("idioms.json"));
-      if (!library.length) throw Error("没有成语组");
     } catch {
       error = "成语词库读取失败，请刷新页面重试。";
       return;
@@ -73,7 +72,7 @@ function createIdiomBook({
             req.onerror = () => reject(req.error);
           });
         const [saved, savedPack] = await Promise.all([get("idiom-study"), get("idiom-pack")]);
-        if (savedPack) pack = IdiomData.merge(library, IdiomData.empty(), savedPack);
+        if (savedPack) pack = IdiomData.restore(library, savedPack);
         if (saved) state = S.check(saved, library.concat(pack.groups));
       } catch {
         db = null;
@@ -94,6 +93,7 @@ function createIdiomBook({
       const store = tx.objectStore("profiles");
       store.put(next, "idiom-study");
       if (nextPack) store.put(nextPack, "idiom-pack");
+      tx.commit?.();
     });
   }
   function save() {
@@ -118,6 +118,10 @@ function createIdiomBook({
   }
   function spotlight() {
     if (error) return `<p>${esc(error)}</p>`;
+    if (!groups.length)
+      return `<div class="pair">成语本还是空的</div>
+      <p>收录成语后，这里每天会展示一组易混成语和它们的区别。</p>
+      ${button("idioms", "打开成语本" + icon("forward", 17), "detail-link")}`;
     const g = groups[(Math.floor(startOfDay() / 86400000) + dailyOffset) % groups.length];
     return `<div class="pair">${S.terms(g).slice(0, 2).map(esc).join("<i>·</i>")}</div>
       <p>${esc(g.contrast)}</p>
@@ -197,6 +201,11 @@ function createIdiomBook({
         )}</div>${subset.length ? "" : `<div class="no-match">没有符合条件的成语组。${button("i-clear", "查看全部", "blue")}</div>`}`;
   }
   function shelf() {
+    if (!groups.length)
+      return `<section class="book-intro card">
+      <h1>成语本</h1><p>还没有收录成语。</p>
+      <div class="row">${button("i-data", icon("lock", 17) + "私人资料与导入", "btn jade")}</div>
+    </section>`;
     const c = counts(),
       cur = state.current;
     return `<section class="book-intro card spread"><div><h1>成语本</h1>
@@ -374,7 +383,7 @@ function createIdiomBook({
       if (!dialog.open || !input.isConnected) return;
       if (restore && (raw?.version !== 1 || raw.kind !== "idiom-backup"))
         throw Error("请选择成语本导出的完整备份。");
-      const merged = IdiomData.merge(library, restore ? IdiomData.empty() : pack, restore ? raw.pack : raw);
+      const merged = restore ? IdiomData.restore(library, raw.pack) : IdiomData.merge(library, pack, raw);
       const next = restore ? S.check(raw.study, library.concat(merged.groups)) : state;
       const newGroups = merged.groups.length - pack.groups.length,
         newItems = merged.originals.length - pack.originals.length;
@@ -467,6 +476,7 @@ function createIdiomBook({
         selected = g;
         return go("compare", g.id);
       case "i-switch":
+        if (!groups.length) return;
         dailyOffset = (dailyOffset + 1) % groups.length;
         return render();
       case "i-answer": {

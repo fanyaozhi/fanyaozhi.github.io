@@ -4,15 +4,36 @@ const assert = require("node:assert/strict");
 const Quiz = require("./core.js");
 const Data = require("./idiom-data.js");
 const S = require("./idiom-study.js");
-const groups = Data.validateGroups(require("./idioms.json"));
+const groups = Data.validateGroups(
+  [["甲乙丙丁", "乙丙丁甲"], ["丙丁甲乙", "丁甲乙丙"]].map((terms, i) => ({
+    id: `test-${i}`,
+    category: "分类",
+    contrast: "辨析",
+    words: terms.map((term) => ({
+      term,
+      meaning: "释义",
+      tone: "中性",
+      usage: "用法",
+      collocation: "搭配",
+      example: `例句${term}`,
+      trap: "易错点",
+    })),
+    drills: [...terms, ...terms].map((answer, j) => ({
+      sentence: `题干${i}-${j}＿＿＿＿`,
+      answer,
+      reason: "解析",
+    })),
+  })),
+);
 const g = groups[0];
 const prefs = Quiz.preferences();
 const pack = Data.empty();
 const roundTrip = (state) => S.check(JSON.parse(JSON.stringify(state)), groups);
 
 test("公开词库每个词有至少两个语境，练习句和例句分开", () => {
-  const lines = new Set(groups.flatMap((g) => g.words.map((w) => w.example)));
-  for (const group of groups) {
+  const publicGroups = Data.validateGroups(require("./idioms.json"));
+  const lines = new Set(publicGroups.flatMap((group) => group.words.map((w) => w.example)));
+  for (const group of publicGroups) {
     for (const term of S.terms(group)) assert.ok(group.drills.filter((d) => d.answer === term).length >= 2);
     for (const d of group.drills) {
       const line = d.sentence.replace("＿＿＿＿", d.answer);
@@ -20,6 +41,12 @@ test("公开词库每个词有至少两个语境，练习句和例句分开", ()
       lines.add(line);
     }
   }
+});
+test("空词库可以恢复空进度，开始复习不会创建空练习", () => {
+  const empty = Data.validateGroups([]);
+  const state = S.check(S.fresh(), empty);
+  S.begin(state, pack, empty, "复习");
+  assert.deepEqual(state, S.fresh());
 });
 test("先尝试所有新语境，乱序按词名判分，重复点击不重复排期", () => {
   let state = S.fresh();

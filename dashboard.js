@@ -1,6 +1,6 @@
 "use strict";
 
-function dashboardView({ state, bank, book, group, icon, button, answered, demo }) {
+function dashboardView({ state, bank, book, group, icon, button, answered }) {
   const now = new Date(),
     hour = now.getHours(),
     today = Quiz.after(0);
@@ -44,7 +44,10 @@ function dashboardView({ state, bank, book, group, icon, button, answered, demo 
   const tasks = [
     {
       title: "行测错题",
-      unavailable: !bank.length,
+      unavailable: state.kind === "unavailable",
+      empty: !bank.length,
+      add: "help",
+      label: "如何加题",
       icon: "checkbook",
       tone: 0,
       unit: "题",
@@ -57,6 +60,9 @@ function dashboardView({ state, bank, book, group, icon, button, answered, demo 
     {
       title: "成语辨析",
       unavailable: count.unavailable,
+      empty: !count.total,
+      add: "i-data",
+      label: "导入资料",
       icon: "book",
       tone: 2,
       unit: "组",
@@ -67,10 +73,17 @@ function dashboardView({ state, bank, book, group, icon, button, answered, demo 
       info: count.current && count.progress,
     },
   ];
+  const active = tasks.filter((t) => !t.unavailable && !t.empty);
   const review = tasks
     .map((t) => {
       if (t.unavailable)
         return `<div class="review-task row"><h3>${t.title}</h3><small>暂时无法读取，请刷新重试</small></div>`;
+      if (t.empty)
+        return `<div class="review-task row">
+        <span class="tint tone${t.tone}">${icon(t.icon, 23)}</span>
+        <div class="task-body"><h3>${t.title}</h3><small>尚未收录</small></div>
+        ${button(t.add, t.label + icon("right", 15), "task-go tone" + t.tone)}
+      </div>`;
       const total = t.left + t.done;
       const complete = !t.left && !t.resume;
       return `<div class="review-task row">
@@ -91,17 +104,17 @@ function dashboardView({ state, bank, book, group, icon, button, answered, demo 
     <div class="study-week" aria-label="本周练习日历">${activity}</div>
     </section>
     <section class="courses" aria-label="学习板块">
-      ${course("exam", "行测", !bank.length ? "题库暂时无法读取" : subjects + " 个科目　·　" + bank.length + " 道" + (demo ? "示例" : "") + "题", "进入行测", "home")}
+      ${course("exam", "行测", state.kind === "unavailable" ? "题库暂时无法读取" : subjects + " 个科目　·　" + bank.length + " 道题", "进入行测", "home")}
       ${course("literary", "成语本", count.unavailable ? "词库暂时无法读取" : count.terms + " 个成语　·　" + count.total + " 组辨析", "进入成语本", "idioms")}
     </section>
     <div class="daily-grid">
       <section class="card today-panel">
-        <header class="spread"><h2 class="row">${icon("calendar", 21)}今日复习</h2><small>已完成 ${tasks.filter((t) => !t.unavailable && !t.left && !t.resume).length} / 2 项</small></header>
+        <header class="spread"><h2 class="row">${icon("calendar", 21)}今日复习</h2>${active.length ? `<small>已完成 ${active.filter((t) => !t.left && !t.resume).length} / ${active.length} 项</small>` : ""}</header>
         ${review}
       </section>
       <section class="card spotlight">
         <header class="spread"><h2 class="row">${icon("bulb", 22)}每日辨析</h2>
-        ${button("i-switch", icon("cycle", 16) + "换一组", "quiet")}</header>
+        ${count.total > 1 && !count.unavailable ? button("i-switch", icon("cycle", 16) + "换一组", "quiet") : ""}</header>
         ${book.spotlight()}
       </section>
     </div>`;
