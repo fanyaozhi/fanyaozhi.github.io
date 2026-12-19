@@ -268,10 +268,13 @@
       [clock(s.times[id] || 0), "本题用时", "blue"],
       [prior.wrong + (g?.right === false ? 1 : 0), "累计答错"],
     ];
+    const analysis = esc(q.analysis)
+      .replace(/^(?:【速算笔记】.+|【考场速算】)$/gm, '<strong class="red">$&</strong>')
+      .replace(/^【常规算法】$/gm, "<strong>$&</strong>");
     return `<div class="explanation">
       ${statsHtml(stats)}
       <div class="row spread"><h3>解析</h3>${button("master", icon("tick") + (m.mastered ? "已掌握" : "标为掌握"), m.mastered ? "green" : "quiet", attr("id", id))}</div>
-      <p class="prose">${esc(q.analysis).replace(/^【速算笔记】.+$/gm, '<strong class="red">$&</strong>')}</p>
+      <p class="prose">${analysis}</p>
       ${q.optionAnalysis ? [...order].map((key, i) => (q.optionAnalysis[key] ? `<div class="why"><b class="${q.answer.includes(key) ? "green" : ""}">${"ABCDEFGH"[i]}</b>${esc(q.optionAnalysis[key])}</div>` : "")).join("") : ""}
       ${q.trap ? `<div class="trap"><b>易错点</b>${esc(q.trap)}</div>` : ""}
       ${q.legalBasis ? meta("依据", q.legalBasis) : ""}
@@ -415,10 +418,47 @@
       }).join("")}
     </svg>`;
   }
+  // 年度分组柱状图。依次使用实心、空心和斜线，明暗主题下都能区分。
+  function annualBars([header, ...rows], patternId) {
+    const names = header.slice(1);
+    const peak = Math.max(...rows.flatMap((row) => row.slice(1)));
+    const unit = 10 ** Math.floor(Math.log10(peak || 1));
+    const step = peak > 5 * unit ? 2 * unit : unit;
+    const width = 48 + rows.length * 130;
+    const height = (v) => (v / step) * 35;
+    const fills = ["currentColor", "none", `url(#${patternId})`];
+    const label = rows.map(([year, ...values]) =>
+      year + "年" + names.map((name, i) => name + values[i]).join("，")
+    ).join("。");
+    const grid = Array.from({ length: 7 }, (_, i) => {
+      const y = 226 - i * 35;
+      return `<line x1="40" x2="${width - 4}" y1="${y}" y2="${y}" stroke="var(--line)"/>
+        <text x="33" y="${y + 5}" text-anchor="end">${+(i * step).toPrecision(6)}</text>`;
+    });
+    const groups = rows.map(([year, ...values], i) => {
+      const bars = values.map((v, j) => {
+        const x = (j - 1) * 38, h = height(v);
+        return `<rect x="${x - 13}" y="${226 - h}" width="26" height="${h}" fill="${fills[j]}" stroke="currentColor"/>
+          <text x="${x}" y="${218 - h}">${esc(v)}</text>`;
+      });
+      return `<g transform="translate(${105 + i * 130} 0)">${bars.join("")}<text y="249">${esc(year)}</text></g>`;
+    });
+    const legend = names.map((name, j) =>
+      `<g transform="translate(${9 + j * 110} 6)">
+        <rect width="18" height="12" fill="${fills[j]}" stroke="currentColor"/>
+        <text x="24" y="11">${esc(name)}</text></g>`
+    );
+    return `<svg viewBox="0 0 ${width} 258" role="img" aria-label="${esc(label)}" fill="currentColor" text-anchor="middle">
+      <defs><pattern id="${patternId}" width="6" height="6" patternUnits="userSpaceOnUse">
+        <path d="M-1 1L1 -1M0 6L6 0M5 7L7 5" stroke="currentColor" stroke-width="1.6"/>
+      </pattern></defs>
+      ${grid.join("")}${groups.join("")}
+    </svg><svg class="bar-legend" viewBox="0 0 330 25" aria-hidden="true" fill="currentColor">${legend.join("")}</svg>`;
+  }
   // 图、表各占一段，首行为标题，后续按制表符分列。普通材料照原样转义。
-  function materialBody(text) {
+  function materialBody(text, questionIndex) {
     if (!text.includes("\t")) return esc(text);
-    return text.split("\n\n").map((block) => {
+    return text.split("\n\n").map((block, blockIndex) => {
       const [title, ...lines] = block.split("\n");
       const rows = lines.map((line) => line.split("\t"));
       if (rows.length < 2 || rows[0].length < 2 || rows.some((r) => r.length !== rows[0].length))
@@ -430,15 +470,24 @@
         rows[1].every((s) => s.trim() && Number.isFinite(Number(s)))
       ) {
         body = monthlyChart(rows[0], rows[1]);
+      } else if (
+        /^图\d+ /.test(title) && rows[0][0] === "年份" && rows[0].length === 4 && rows.length >= 4 &&
+        rows.slice(1).every(([year, ...values]) =>
+          /^\d{4}$/.test(year) && values.every((v) => v.trim() && Number.isFinite(+v) && +v >= 0)
+        )
+      ) {
+        body = annualBars(rows, `stripes-${questionIndex}-${blockIndex}`);
       } else if (/^表\d+ /.test(title)) {
         const header = rows[0].map((v) => {
           const label = esc(v).replace(/^(原材料|供应商|从业)/, "$1<wbr>");
           return `<th scope="col">${label}</th>`;
         }).join("");
-        const data = rows.slice(1).map(([date, ...cells]) =>
-          `<tr><th scope="row">${esc(date)}</th>${cells.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`
-        ).join("");
-        body = `<table aria-label="${esc(title)}"><thead><tr>${header}</tr></thead><tbody>${data}</tbody></table>`;
+        const data = rows.slice(1).map(([name, ...cells]) => {
+          const label = esc(name).replace(/（[^（）]+）$/, "<br>$&");
+          return `<tr><th scope="row">${label}</th>${cells.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`;
+        }).join("");
+        const byYear = rows[0][0] === "年份" && rows[0].length === 5 && rows[0].slice(1).every((v) => /^\d{4}$/.test(v));
+        body = `<table${byYear ? ' class="by-year"' : ""} aria-label="${esc(title)}"><thead><tr>${header}</tr></thead><tbody>${data}</tbody></table>`;
       } else return `<p>${esc(block)}</p>`;
       return `<figure><figcaption>${esc(title)}</figcaption><div class="data-scroll" tabindex="0">${body}</div></figure>`;
     }).join("");
@@ -452,7 +501,7 @@
     const fixed = g || review,
       single = state.prefs.layout === "one";
     const material = q.material
-      ? `<aside class="material"><b>阅读材料</b><div class="prose">${materialBody(q.material)}</div></aside>`
+      ? `<aside class="material"><b>阅读材料</b><div class="prose">${materialBody(q.material, i)}</div></aside>`
       : "";
     return `<article class="card question ${i === s.index ? "active" : ""} ${fixed ? (g ? (g.right ? "right-q" : "bad-q") : "skipped") : ""}" id="q-${i}" data-index="${i}">
       <header class="row spread">

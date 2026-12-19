@@ -978,6 +978,14 @@ kbd {
 .data-scroll svg text {
   font-size: 14px;
 }
+.data-scroll .bar-legend {
+  position: sticky;
+  left: 0;
+  min-width: 0;
+  max-width: 420px;
+  margin: auto;
+  padding-top: 0;
+}
 .data-scroll table {
   width: 100%;
   min-width: 27em;
@@ -1007,13 +1015,30 @@ kbd {
 .data-scroll tbody tr:hover > * {
   background: var(--sky);
 }
+.data-scroll .by-year {
+  min-width: 21em;
+  table-layout: fixed;
+}
+.by-year :is(th, td) {
+  padding-inline: 0.2em;
+}
+.by-year th:first-child {
+  width: 35%;
+  white-space: normal;
+  text-wrap: balance;
+}
 @container (width < 460px) {
   .material figure:has(svg) figcaption::after {
     content: "左右滑动查看完整数据";
   }
 }
 @container (width < 27em) {
-  .material figure:has(table) figcaption::after {
+  .material figure:has(table:not(.by-year)) figcaption::after {
+    content: "左右滑动查看完整数据";
+  }
+}
+@container (width < 21em) {
+  .material figure:has(.by-year) figcaption::after {
     content: "左右滑动查看完整数据";
   }
 }
