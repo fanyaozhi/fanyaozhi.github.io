@@ -271,7 +271,7 @@
     return `<div class="explanation">
       ${statsHtml(stats)}
       <div class="row spread"><h3>解析</h3>${button("master", icon("tick") + (m.mastered ? "已掌握" : "标为掌握"), m.mastered ? "green" : "quiet", attr("id", id))}</div>
-      <p class="prose">${esc(q.analysis)}</p>
+      <p class="prose">${esc(q.analysis).replace(/^【速算笔记】.+$/gm, '<strong class="red">$&</strong>')}</p>
       ${q.optionAnalysis ? [...order].map((key, i) => (q.optionAnalysis[key] ? `<div class="why"><b class="${q.answer.includes(key) ? "green" : ""}">${"ABCDEFGH"[i]}</b>${esc(q.optionAnalysis[key])}</div>` : "")).join("") : ""}
       ${q.trap ? `<div class="trap"><b>易错点</b>${esc(q.trap)}</div>` : ""}
       ${q.legalBasis ? meta("依据", q.legalBasis) : ""}
