@@ -392,6 +392,57 @@
       ${multi ? button("confirm", "确认答案", "btn primary", s.picks[id] ? "" : "disabled") : ""}
     </footer>`;
   }
+  function monthlyChart(dates, values) {
+    const low = Math.floor(Math.min(...values)) - 1,
+      high = Math.ceil(Math.max(...values)) + 2,
+      x = (i) => 48 + i * 36,
+      y = (v) => 12 + ((high - v) * 168) / (high - low),
+      width = x(dates.length - 1) + 23;
+    const ticks = Array.from({ length: 8 }, (_, i) => low + (i * (high - low)) / 7);
+    const label = dates.map((date, i) => date + " " + values[i]).join("，");
+    return `<svg viewBox="0 0 ${width} 226" role="img" aria-label="${esc(label)}" fill="currentColor" text-anchor="middle">
+      ${ticks.map((v) => `<line x1="28" x2="${width - 4}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="12" y="${y(v) + 4}">${+v.toFixed(1)}</text>`).join("")}
+      <polyline points="${values.map((v, i) => x(i) + "," + y(v)).join(" ")}" fill="none" stroke="var(--blue)" stroke-linejoin="round" stroke-width="2.5"/>
+      ${dates.map((date, i) => {
+        const [year, month] = date.split("年");
+        const below = +values[i] < +values[i - 1] && +values[i] < +values[i + 1];
+        return `<g transform="translate(${x(i)} 0)">
+          <circle cy="${y(values[i])}" r="3.4" fill="var(--blue)"/>
+          <text y="${y(values[i]) + (below ? 18 : -10)}">${esc(values[i])}</text>
+          <text y="198">${esc(month)}</text>
+          ${!i || !dates[i - 1].startsWith(year + "年") ? `<text y="219" fill="var(--sub)">${esc(year)}年</text>` : ""}
+        </g>`;
+      }).join("")}
+    </svg>`;
+  }
+  // 图、表各占一段，首行为标题，后续按制表符分列。普通材料照原样转义。
+  function materialBody(text) {
+    if (!text.includes("\t")) return esc(text);
+    return text.split("\n\n").map((block) => {
+      const [title, ...lines] = block.split("\n");
+      const rows = lines.map((line) => line.split("\t"));
+      if (rows.length < 2 || rows[0].length < 2 || rows.some((r) => r.length !== rows[0].length))
+        return `<p>${esc(block)}</p>`;
+      let body;
+      if (
+        /^图\d+ /.test(title) && rows.length === 2 &&
+        rows[0].every((s) => /^\d{4}年\d{1,2}月$/.test(s)) &&
+        rows[1].every((s) => s.trim() && Number.isFinite(Number(s)))
+      ) {
+        body = monthlyChart(rows[0], rows[1]);
+      } else if (/^表\d+ /.test(title)) {
+        const header = rows[0].map((v) => {
+          const label = esc(v).replace(/^(原材料|供应商|从业)/, "$1<wbr>");
+          return `<th scope="col">${label}</th>`;
+        }).join("");
+        const data = rows.slice(1).map(([date, ...cells]) =>
+          `<tr><th scope="row">${esc(date)}</th>${cells.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`
+        ).join("");
+        body = `<table aria-label="${esc(title)}"><thead><tr>${header}</tr></thead><tbody>${data}</tbody></table>`;
+      } else return `<p>${esc(block)}</p>`;
+      return `<figure><figcaption>${esc(title)}</figcaption><div class="data-scroll" tabindex="0">${body}</div></figure>`;
+    }).join("");
+  }
   function questionCard(s, i, review = false) {
     const id = s.ids[i],
       q = byId.get(id),
@@ -401,7 +452,7 @@
     const fixed = g || review,
       single = state.prefs.layout === "one";
     const material = q.material
-      ? `<aside class="material"><b>阅读材料</b><div class="prose">${esc(q.material)}</div></aside>`
+      ? `<aside class="material"><b>阅读材料</b><div class="prose">${materialBody(q.material)}</div></aside>`
       : "";
     return `<article class="card question ${i === s.index ? "active" : ""} ${fixed ? (g ? (g.right ? "right-q" : "bad-q") : "skipped") : ""}" id="q-${i}" data-index="${i}">
       <header class="row spread">
@@ -770,8 +821,10 @@
     const el = $("#q-" + i);
     if (el) {
       const scroll = el.querySelector(".material")?.scrollTop || 0;
+      const offsets = [...el.querySelectorAll(".data-scroll")].map((box) => box.scrollLeft);
       el.outerHTML = questionCard(s, i, page === "report");
       if (scroll) $("#q-" + i + " .material").scrollTop = scroll;
+      $("#q-" + i).querySelectorAll(".data-scroll").forEach((box, j) => (box.scrollLeft = offsets[j]));
     }
     refreshSheet();
     tick();

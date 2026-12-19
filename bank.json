@@ -2,6 +2,7 @@
   "files": [
     "question-bank/言语理解与表达/片段阅读.json",
     "question-bank/言语理解与表达/逻辑填空.json",
-    "question-bank/言语理解与表达/语句表达.json"
+    "question-bank/言语理解与表达/语句表达.json",
+    "question-bank/资料分析/综合资料.json"
   ]
 }

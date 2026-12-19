@@ -947,6 +947,82 @@ kbd {
   display: block;
   margin-bottom: 7px;
 }
+.material .prose > * + * {
+  margin-top: 0.85em;
+}
+.material figure {
+  margin-inline: -10px;
+  margin-bottom: 0;
+  container-type: inline-size;
+  font-size: max(14px, 0.85em);
+  white-space: normal;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.material figcaption {
+  margin: 0 10px 8px;
+  font-weight: 600;
+}
+.data-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+}
+.data-scroll svg {
+  display: block;
+  width: 100%;
+  min-width: 460px;
+  padding: 6px;
+}
+.data-scroll svg text {
+  font-size: 14px;
+}
+.data-scroll table {
+  width: 100%;
+  min-width: 27em;
+  border-spacing: 0;
+  text-align: center;
+}
+.data-scroll :is(th, td) {
+  padding: 6px 0.35em;
+  border-bottom: 1px solid var(--line);
+}
+.data-scroll tbody :is(th, td) {
+  font-weight: 400;
+  white-space: nowrap;
+}
+.data-scroll th:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--card);
+  border-right: 1px solid var(--line);
+}
+.data-scroll thead th {
+  overflow-wrap: normal;
+  word-break: keep-all;
+}
+.data-scroll thead th,
+.data-scroll thead th:first-child,
+.data-scroll tbody tr:hover > * {
+  background: var(--sky);
+}
+@container (width < 460px) {
+  .material figure:has(svg) figcaption::after {
+    content: "左右滑动查看完整数据";
+  }
+}
+@container (width < 27em) {
+  .material figure:has(table) figcaption::after {
+    content: "左右滑动查看完整数据";
+  }
+}
+.material figcaption::after {
+  display: block;
+  color: var(--sub);
+  font-size: 12px;
+  font-weight: 400;
+}
 .explanation {
   margin-top: 20px;
 }
