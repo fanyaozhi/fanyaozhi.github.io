@@ -193,6 +193,7 @@
   }
 
   const unique = (items) => [...new Set(items)];
+  const analysisErrors = ["审题错误", "公式错误", "计算错误"];
   const attr = (key, value) => `data-${key}="${esc(value)}"`;
   const desc = (s) => `<span class="muted">${esc(s)}</span>`;
   const meta = (label, value) =>
@@ -268,6 +269,8 @@
       [clock(s.times[id] || 0), "本题用时", "blue"],
       [prior.wrong + (g?.right === false ? 1 : 0), "累计答错"],
     ];
+    const errorType = q.subject === "资料分析" && analysisErrors.includes(q.chapter);
+    const topics = unique([...(errorType ? [] : [q.chapter]), ...(q.tags || [])]);
     const analysis = esc(q.analysis)
       .replace(/^(?:【速算笔记】.+|【考场速算】)$/gm, '<strong class="red">$&</strong>')
       .replace(/^【常规算法】$/gm, "<strong>$&</strong>");
@@ -278,16 +281,23 @@
       ${q.optionAnalysis ? [...order].map((key, i) => (q.optionAnalysis[key] ? `<div class="why"><b class="${q.answer.includes(key) ? "green" : ""}">${"ABCDEFGH"[i]}</b>${esc(q.optionAnalysis[key])}</div>` : "")).join("") : ""}
       ${q.trap ? `<div class="trap"><b>易错点</b>${esc(q.trap)}</div>` : ""}
       ${q.legalBasis ? meta("依据", q.legalBasis) : ""}
-      ${meta("考点", unique([q.chapter, ...(q.tags || [])]).join(" · "))}
+      ${errorType ? meta("错因", q.chapter) : ""}
+      ${topics.length ? meta("考点", topics.join(" · ")) : ""}
       ${q.source ? meta("来源", q.source) : ""}
       ${m.note ? meta("笔记", m.note) : ""}
     </div>`;
   }
-  function chapterSummary(items, topic) {
+  function chapterButton(subject, items, topic) {
     const rows = items.filter((q) => q.chapter === topic);
     const n = rows.reduce((n, q) => n + (marked(q).attempts || 0), 0);
     const w = rows.reduce((n, q) => n + (marked(q).wrong || 0), 0);
-    return (n ? "正确率 " + Math.round(100 * (1 - w / n)) + "% · " : "") + rows.length + " 题";
+    const score = n ? "正确率 " + Math.round(100 * (1 - w / n)) + "% · " : "";
+    return button(
+      "subject",
+      `<span>${esc(topic)}</span><span>${score}${rows.length} 题${rows.length ? "　›" : ""}</span>`,
+      "spread",
+      attr("sub", subject) + " " + attr("chapter", topic) + (rows.length ? "" : " disabled"),
+    );
   }
   function homeView() {
     if (!bank.length)
@@ -345,17 +355,18 @@
         ${subjects
           .map((sub, i) => {
             const items = bank.filter((q) => q.subject === sub),
-              topics = unique(items.map((q) => q.chapter)),
+              byError = sub === "资料分析",
+              topics = unique([...(byError ? analysisErrors : []), ...items.map((q) => q.chapter)]),
               count = items.filter(due).length;
             return `<div class="subject">
             <div class="row"><button class="row sub-title" data-action="expand" aria-expanded="${selectedSubject === sub}" ${attr("sub", sub)}>
               <span class="tint tone${[0, 3, 2, 1][i % 4]}">${icon(["target", "book", "chart", "briefcase"][i % 4], 21)}</span>
-              <span class="sub-text"><b>${esc(sub)}</b><small>${topics.length} 个章节 · 共 ${items.length} 题</small></span>
+              <span class="sub-text"><b>${esc(sub)}</b><small>${topics.length} ${byError ? "类错因" : "个章节"} · 共 ${items.length} 题</small></span>
               ${icon("down", 15)}</button>
               <span class="remain">待练 ${count} 题</span>
               ${button("subject", "练习" + icon("right", 14), "mini", attr("sub", sub))}
             </div>
-            ${selectedSubject === sub ? `<div class="chapter-list">${topics.map((topic) => button("subject", `<span>${esc(topic)}</span><span>${chapterSummary(items, topic)}　›</span>`, "spread", attr("sub", sub) + " " + attr("chapter", topic))).join("")}</div>` : ""}
+            ${selectedSubject === sub ? `<div class="chapter-list">${topics.map((topic) => chapterButton(sub, items, topic)).join("")}</div>` : ""}
           </div>`;
           })
           .join("")}
