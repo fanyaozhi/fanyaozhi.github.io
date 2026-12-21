@@ -290,6 +290,40 @@
 .pol-body .pol-more summary {
   color: var(--memory);
 }
+.pol-comparison table {
+  width: 100%;
+  margin: 4px 0 16px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  line-height: 1.65;
+  text-align: left;
+}
+.pol-comparison th,
+.pol-comparison td {
+  border: 1px solid var(--pol-line);
+  padding: 10px 12px;
+  vertical-align: top;
+}
+.pol-comparison th {
+  background: var(--soft);
+  font-weight: 600;
+}
+.pol-comparison th:first-child {
+  width: 5em;
+}
+.pol-comparison .pol-callout {
+  margin: 12px 0;
+}
+.pol-contrast {
+  padding: 8px 0 12px;
+  border-top: 1px solid var(--pol-line);
+}
+.pol-contrast:last-child {
+  padding-bottom: 5px;
+}
+.pol-match-result + .pol-pitfalls {
+  margin-top: 14px;
+}
 .pol-links {
   gap: 6px 16px;
   font-size: 14px;
@@ -391,6 +425,13 @@
   }
 }
 @container (max-width:490px) {
+  .pol-comparison th,
+  .pol-comparison td {
+    padding: 8px 5px;
+  }
+  .pol-comparison th:first-child {
+    width: 3em;
+  }
   .pol-card.pol-columns {
     grid-template-columns: 1fr;
     gap: 4px;

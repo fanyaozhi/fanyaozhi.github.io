@@ -70,7 +70,7 @@ test("80 句判断逐条对齐原文，核查选非题和材料没有体现的�
     assert.equal(l.traps.map((line) => line.replaceAll("*", "")).join("\n"), q.trap);
   }
 });
-test("红蓝标注、83 条背诵、40 条陷阱、拓展和每题两道广西自拟题", () => {
+test("红蓝标注、87 条背诵、40 条原题陷阱、拓展和每题两道广西自拟题", () => {
   let cards = 0;
   for (const l of lessons.values()) {
     cards += l.cards.length;
@@ -96,7 +96,7 @@ test("红蓝标注、83 条背诵、40 条陷阱、拓展和每题两道广西�
       assert.doesNotMatch(url.search, /token|session|signature|auth/i);
     }
   }
-  assert.equal(cards, 83);
+  assert.equal(cards, 87);
   assert.doesNotMatch(JSON.stringify(pack), /粉笔上次|你选了|你用 |你当时|用时|答错了|耗时/);
 });
 test("第 11、12、16 题的易混搭配可逐条遮词，辨析和拓展均保留", () => {
@@ -133,9 +133,10 @@ test("计分作答前不泄露解析，判分后所有同号错句均有订正",
     assert.doesNotMatch(locked, /pol-red|pol-blue|pol-tabs|逐项订正|正确答案/);
     s.grades[q.id] = { pick: "A", answer: q.answer, right: q.answer === "A" };
     const html = renderer.sheet(q, s, "原始选项", "答案区");
-    assert.equal(html.match(/class="pol-why"/g).length, 4);
-    assert.equal(html.match(/✅ 正确/g).length, 4);
-    const parts = html.split('<div class="pol-point">').slice(1);
+    const original = html.split('<div class="pol-callout pol-traps">')[0];
+    assert.equal(original.match(/class="pol-why"/g).length, 4);
+    assert.equal(original.match(/✅ 正确/g).length, 4);
+    const parts = original.split('<div class="pol-point">').slice(1);
     for (const [i, p] of lessons.get(q.id).points.entries()) {
       const point = parts[i].split("</div>")[0];
       assert.ok(point.includes(esc(p.why)));
@@ -144,6 +145,41 @@ test("计分作答前不泄露解析，判分后所有同号错句均有订正",
       assert.equal(point.includes('class="pol-blue"'), !!p.fix);
       assert.equal(point.includes("材料未体现"), !!p.unsupported);
     }
+  }
+});
+test("第 17 题保留 C 项，新增基本矛盾对照表、两个年份及四组同号辨析", () => {
+  const q = items[16],
+    l = lessons.get(q.id);
+  assert.equal(q.id, "GX-44903ff325592c3f");
+  assert.equal(q.answer, "C");
+  assert.deepEqual(l.comparison.columns, ["对比", "社会基本矛盾", "社会主要矛盾"]);
+  assert.deepEqual(
+    l.comparison.rows.map(([title]) => title),
+    ["时间", "特点", "作用", "内容"],
+  );
+  assert.ok(l.comparison.rows.every((row) => row.length === 3));
+  for (const [year, text] of l.comparison.examples)
+    assert.ok(l.cards.some((card) => card.includes(year) && card.endsWith(text)));
+  assert.deepEqual(
+    l.comparison.examples.map(([year]) => year),
+    ["1981 年", "2017 年"],
+  );
+  const s = Quiz.create([q], "政治理论");
+  const renderer = reader();
+  assert.doesNotMatch(renderer.sheet(q, s, "选项", ""), /pol-comparison|pol-pitfalls/);
+  const html = renderer.sheet(q, s, "选项", "答案区");
+  assert.match(html, /社会基本矛盾与社会主要矛盾的区别/);
+  assert.match(html, /广西省考容易设置的陷阱/);
+  const pairs = html.split('<div class="pol-contrast">').slice(1);
+  assert.equal(pairs.length, 4);
+  assert.match(l.pitfalls[1].right, /^\*社会基本矛盾\*规定和制约着\*社会主要矛盾\*/);
+  const keywords = ["根源", "社会基本矛盾", "经济基础决定上层建筑", "阻碍"];
+  for (const [i, block] of pairs.entries()) {
+    const content = block.split("</div>")[0];
+    assert.equal(content.split("<span>" + "①②③④"[i] + "</span>").length, 3);
+    assert.match(content, /pol-blue.*❌ 错误。[\s\S]*pol-red.*✅ 正确。/);
+    assert.ok(content.includes(l.pitfalls[i].why));
+    assert.ok(content.includes(`<b class="pol-red">${keywords[i]}</b>`));
   }
 });
 test("错位订正和更改答案不能静默通过", () => {

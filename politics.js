@@ -125,6 +125,38 @@ const Politics = (() => {
         }
       </div>`;
     }
+    function comparison(data, open) {
+      if (!data) return "";
+      return `<details class="pol-comparison" ${open ? "open" : ""}>
+        <summary class="pol-red">${esc(data.title)}</summary>
+        <table aria-label="${esc(data.title)}">
+          <thead><tr>${data.columns.map((name) => `<th scope="col">${esc(name)}</th>`).join("")}</tr></thead>
+          <tbody>${data.rows
+            .map(
+              ([name, ...cells]) =>
+                `<tr><th scope="row">${esc(name)}</th>${cells.map((cell) => `<td>${red(cell)}</td>`).join("")}</tr>`,
+            )
+            .join("")}</tbody>
+        </table>
+        <h3>我国社会主要矛盾的两次表述</h3>
+        ${data.examples.map(([year, text]) => `<p><b>${esc(year)}</b>　${red(text)}</p>`).join("")}
+        <p class="pol-callout">${red(data.takeaway)}</p>
+      </details>`;
+    }
+    function pitfalls(rows, open) {
+      if (!rows) return "";
+      return `<details class="pol-pitfalls" ${open ? "open" : ""}>
+        <summary class="pol-blue">广西省考容易设置的陷阱 · ${rows.length} 组自拟辨析</summary>
+        ${rows
+          .map(
+            ({ wrong, right, why }, i) => `<div class="pol-contrast">
+          <p class="pol-line"><span>${circles[i]}</span><span>${red(wrong, "blue")} <small>❌ 错误。</small></span></p>
+          <p class="pol-line"><span>${circles[i]}</span><span>${red(right)} <small>✅ 正确。</small></span></p>
+          <p class="pol-why"><b>为什么</b>${esc(why)}</p></div>`,
+          )
+          .join("")}
+      </details>`;
+    }
     function analysis(l, s, stats, session) {
       const { q } = l,
         prior = stats ? null : previous(q.id);
@@ -148,6 +180,8 @@ const Politics = (() => {
             : ""
         }
         <div class="pol-callout pol-traps"><h3>命题陷阱</h3>${l.traps.map((t) => `<p>${red(t, "blue")}</p>`).join("")}</div>
+        ${comparison(l.comparison, false)}
+        ${pitfalls(l.pitfalls, true)}
         ${q.legalBasis ? `<p class="pol-guide">${esc(q.legalBasis)}</p>` : ""}
         <details><summary>核对原文与出处</summary><p>${esc(q.source)}</p>${links(l.refs.map((id) => pack.sources[id]))}</details>
         <div class="pol-row pol-bottom">${action("tab", stats ? "回看原题" : "重做原题", 0, "pol-link")}
@@ -220,12 +254,14 @@ const Politics = (() => {
             );
           })
           .join("")}</div>
+        ${comparison(l.comparison, !s.hidden.size)}
+        ${pitfalls(l.pitfalls, false)}
         ${l.more
           .map(
             (
               section,
               i,
-            ) => `<details class="pol-more" ${i || s.hidden.size ? "" : "open"}><summary>${esc(section.title)}</summary>
+            ) => `<details class="pol-more" ${i || s.hidden.size || l.comparison ? "" : "open"}><summary>${esc(section.title)}</summary>
           ${section.lines.map((line) => `<p>${red(line)}</p>`).join("")}</details>`,
           )
           .join("")}
@@ -255,7 +291,7 @@ const Politics = (() => {
         <p>${red(gx.solution)}</p>
       </div>`;
     }
-    function guangxi({ gx, refs }, s) {
+    function guangxi({ gx, refs, pitfalls: rows }, s) {
       return `<div class="pol-row"><h3>广西可能怎么考</h3><small>2 道自拟题</small></div>
         ${links(gx.history)}<p class="pol-guide">${esc(gx.observation)}</p>
         <h3 class="pol-task">01　判断正误</h3><p>${esc(gx.test)}</p>
@@ -268,7 +304,8 @@ const Politics = (() => {
           <p>${red(gx.reason)}</p></div>`
         }
         <h3 class="pol-task">02　${esc(gx.kind)}</h3><p>${esc(gx.prompt)}</p>
-        ${matching(gx, s)}<details><summary>参考资料</summary>${links(refs.map((id) => pack.sources[id]))}</details>`;
+        ${matching(gx, s)}${pitfalls(rows, false)}
+        <details><summary>参考资料</summary>${links(refs.map((id) => pack.sources[id]))}</details>`;
     }
 
     function sheet(q, session, choices, stats) {
