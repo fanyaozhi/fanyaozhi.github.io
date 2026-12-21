@@ -70,7 +70,7 @@ test("80 句判断逐条对齐原文，核查选非题和材料没有体现的�
     assert.equal(l.traps.map((line) => line.replaceAll("*", "")).join("\n"), q.trap);
   }
 });
-test("红蓝标注、64 条背诵、40 条陷阱、拓展和每题两道广西自拟题", () => {
+test("红蓝标注、75 条背诵、40 条陷阱、拓展和每题两道广西自拟题", () => {
   let cards = 0;
   for (const l of lessons.values()) {
     cards += l.cards.length;
@@ -96,8 +96,28 @@ test("红蓝标注、64 条背诵、40 条陷阱、拓展和每题两道广西�
       assert.doesNotMatch(url.search, /token|session|signature|auth/i);
     }
   }
-  assert.equal(cards, 64);
+  assert.equal(cards, 75);
   assert.doesNotMatch(JSON.stringify(pack), /粉笔上次|你选了|你用 |你当时|用时|答错了|耗时/);
+});
+test("第 11、12 题的易混搭配可逐条遮词，辨析和拓展均保留", () => {
+  const pairs = [
+    [11, "赋能产业创新", "应用导向"],
+    [11, "基础前沿科研项目", "创新导向"],
+    [11, "应用性基础研究", "市场导向"],
+    [12, "安全架构", "均衡、有效、可持续"],
+    [12, "安全观", "共同、综合、合作、可持续"],
+    [12, "和平外交政策", "独立自主"],
+    [12, "经济全球化", "普惠包容"],
+    [12, "世界多极化", "平等有序"],
+  ];
+  for (const [number, clue, answer] of pairs) {
+    const l = lessons.get(items[number - 1].id);
+    const card = l.cards.find((text) => text.includes(clue));
+    assert.ok(card, clue);
+    assert.deepEqual(card.split("*").filter((_, i) => i % 2), [answer], clue);
+    assert.match(l.more[0].title, /辨析/);
+    assert.ok(l.more.some((m) => m.title.includes("拓展必背")));
+  }
 });
 test("计分作答前不泄露解析，判分后所有同号错句均有订正", () => {
   const renderer = reader();
