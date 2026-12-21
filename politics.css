@@ -1,0 +1,489 @@
+/* 行测 · 政治理论。题干使用网站设置的字号，颜色适配日夜主题。 */
+.pol-entry,
+.pol-row,
+.pol-title,
+.pol-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 15px;
+}
+.pol-entry,
+.pol-row {
+  justify-content: space-between;
+}
+.pol-entry {
+  padding: 18px 26px;
+  margin-top: 20px;
+}
+.pol-entry small,
+.pol-row small,
+.pol-study small {
+  color: var(--sub);
+  font-size: 13px;
+}
+.pol-entry small {
+  display: block;
+  margin-top: 5px;
+}
+.pol-view {
+  max-width: 890px;
+  margin: 0 auto;
+}
+.pol-top {
+  margin-bottom: 18px;
+}
+.pol-top h1 {
+  font-size: 22px;
+}
+.pol-jump {
+  margin: 0 0 14px;
+}
+.pol-jump select {
+  max-width: 100%;
+  font-size: 16px;
+}
+.pol-turn {
+  padding: 0 0 16px;
+}
+.pol-study {
+  --memory: #c32439;
+  --pitfall: #1e52c6;
+  --pol-sub: #53647e;
+  --pol-line: #dfe6f0;
+  container-type: inline-size;
+  font-size: var(--size);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 86px;
+}
+:root[data-theme="dark"] .pol-study {
+  --memory: #ff9ba3;
+  --pitfall: #96c2ff;
+  --pol-sub: #b4c3da;
+  --pol-line: #404e66;
+}
+.pol-study .pol-red {
+  color: var(--memory);
+}
+.pol-study .pol-blue {
+  color: var(--pitfall);
+}
+.pol-study small {
+  color: var(--pol-sub);
+}
+.pol-study h2 {
+  font-size: 1.23em;
+  line-height: 1.45;
+  font-weight: 650;
+}
+.pol-study h3 {
+  font-size: 1.03em;
+  font-weight: 650;
+}
+.pol-study b {
+  font-weight: 600;
+}
+.pol-study p {
+  margin: 0;
+  line-height: 1.78;
+}
+.pol-head {
+  margin: 6px 0 12px;
+}
+.pol-view .pol-head {
+  margin-top: 0;
+}
+.pol-head small {
+  display: block;
+  line-height: 1.7;
+}
+.pol-title {
+  margin: 9px 0 6px;
+  gap: 8px 11px;
+  flex-wrap: nowrap;
+}
+.pol-title b {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--sky);
+  color: var(--blue);
+  flex-shrink: 0;
+  font-size: 16px;
+}
+.pol-title > span {
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--soft);
+  color: var(--pol-sub);
+  white-space: nowrap;
+}
+.pol-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-bottom: 1px solid var(--pol-line);
+  margin: 0 0 18px;
+}
+.pol-tab {
+  font-size: 15px;
+  min-height: 44px;
+  border-radius: 9px 9px 0 0;
+  color: var(--pol-sub);
+  white-space: nowrap;
+}
+.pol-tab[aria-pressed="true"] {
+  font-weight: 600;
+  box-shadow: inset 0 -2px var(--blue);
+  background: var(--sky);
+  color: var(--blue);
+}
+.pol-tab span + span {
+  display: none;
+}
+.pol-btn {
+  min-height: 44px;
+  border: 1px solid var(--pol-line);
+  border-radius: 10px;
+  padding: 7px 10px;
+  min-width: 0;
+  font-weight: 500;
+}
+.pol-btn[aria-pressed="true"] {
+  color: var(--blue);
+  border-color: var(--blue);
+  font-weight: 600;
+  background: var(--sky);
+  opacity: 1 !important;
+}
+.pol-link {
+  font-weight: 550;
+  font-size: 14px;
+  color: var(--blue);
+  min-height: 40px;
+}
+.pol-body .pol-stem {
+  font-size: 1.02em;
+  font-weight: 550;
+  margin: 14px 0;
+  white-space: pre-wrap;
+}
+.pol-line {
+  display: grid;
+  grid-template-columns: 1.3em minmax(0, 1fr);
+}
+.pol-line + .pol-line {
+  margin-top: 9px;
+}
+.pol-line small {
+  white-space: nowrap;
+  display: inline-block;
+  color: var(--text);
+  font-weight: 500;
+}
+.pol-original .options {
+  margin: 18px 0 4px;
+  gap: 9px;
+}
+.pol-original .option {
+  border: 1px solid var(--pol-line);
+  gap: 12px;
+}
+.pol-group .options,
+.pol-index,
+.pol-binary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+.pol-group .option {
+  padding: 10px;
+  gap: 7px;
+  min-width: 0;
+}
+.pol-group .option-text {
+  font-size: 0.94em;
+}
+.pol-group .letter {
+  height: 28px;
+  width: 28px;
+  font-size: 14px;
+}
+.pol-bottom {
+  padding-top: 9px;
+  border-top: 1px solid var(--pol-line);
+  margin-top: 16px;
+}
+.pol-row:has(.pol-link) {
+  gap: 4px 10px;
+}
+.pol-callout {
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 14px 17px;
+  margin: 12px 0;
+}
+.pol-body p.pol-guide {
+  font-size: 0.94em;
+  margin: 12px 0 18px;
+}
+.pol-result {
+  background: var(--mint);
+  display: flex;
+  gap: 6px 18px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.pol-result strong {
+  color: var(--jade);
+}
+.pol-body .pol-cue {
+  color: var(--pol-sub);
+  font-size: 0.88em;
+  margin: -6px 0 12px;
+}
+.pol-body .stats {
+  margin: 0 0 15px;
+}
+.pol-point {
+  padding: 15px 0;
+  border-top: 1px solid var(--pol-line);
+}
+.pol-row + .pol-point,
+.pol-body strong + .pol-point {
+  margin-top: 10px;
+}
+.pol-body .pol-why {
+  font-size: 0.9em;
+  color: var(--pol-sub);
+  margin: 8px 0 0;
+}
+.pol-why b {
+  margin-right: 9px;
+  color: var(--text);
+}
+.pol-traps {
+  background: var(--sky);
+  font-size: 0.94em;
+}
+.pol-traps h3 {
+  color: var(--pitfall);
+}
+.pol-callout p,
+.pol-body details p {
+  margin: 7px 0;
+}
+.pol-body details {
+  border-top: 1px solid var(--pol-line);
+  padding: 3px 0;
+  font-size: 0.92em;
+}
+.pol-body summary {
+  cursor: pointer;
+  font-weight: 550;
+  padding: 9px 0;
+  min-height: 44px;
+}
+.pol-body .pol-more summary {
+  color: var(--memory);
+}
+.pol-links {
+  gap: 6px 16px;
+  font-size: 14px;
+  margin: 12px 0;
+}
+.pol-links a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--pitfall);
+}
+.pol-index,
+.pol-binary {
+  margin: 14px 0;
+}
+.pol-binary {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.pol-body p.pol-callout {
+  margin: 12px 0;
+}
+.pol-context {
+  white-space: pre-wrap;
+  color: var(--pol-sub);
+  font-size: 0.92em;
+}
+.pol-cards {
+  margin-top: 8px;
+}
+.pol-card {
+  text-align: left;
+  width: 100%;
+  display: block;
+  min-height: 46px;
+  line-height: 1.8;
+  padding: 12px 0;
+  border-top: 1px solid var(--pol-line);
+  font-size: 0.96em;
+}
+.pol-card:enabled:hover {
+  color: var(--text);
+}
+.pol-card.pol-columns {
+  display: grid;
+  grid-template-columns: 42fr 58fr;
+  gap: 14px;
+  align-items: center;
+}
+.pol-blank {
+  border-radius: 6px;
+  font-size: 13px;
+  padding: 4px 9px;
+  display: inline-block;
+  line-height: 1.55;
+  color: var(--blue);
+  background: var(--sky);
+  font-weight: 500;
+}
+.pol-task {
+  padding-top: 16px;
+  border-top: 1px solid var(--pol-line);
+  margin: 18px 0 10px;
+}
+.pol-task + p {
+  margin-bottom: 14px;
+}
+.pol-matches {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+}
+.pol-matches label {
+  display: grid;
+  grid-template-columns: 7.5em 1fr;
+  align-items: center;
+  gap: 6px;
+}
+.pol-matches select {
+  width: 100%;
+  min-height: 44px;
+  font-size: 16px;
+}
+.pol-body .btn + details,
+.pol-body .pol-match-result + details {
+  margin-top: 14px;
+}
+.question:has(.pol-study) > header {
+  flex-wrap: wrap;
+}
+@media (hover: hover) {
+  .pol-btn:enabled:hover,
+  .pol-card:hover,
+  .pol-tab:hover {
+    background: var(--sky);
+  }
+}
+@container (max-width:680px) {
+  .pol-group .options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width:490px) {
+  .pol-card.pol-columns {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .pol-tab span:first-child {
+    display: none;
+  }
+  .pol-tab span + span {
+    display: inline;
+  }
+  .pol-title > span {
+    display: none;
+  }
+  .pol-title h2 {
+    font-size: 1.09em;
+  }
+  .pol-title {
+    gap: 8px;
+  }
+  .pol-study .pol-links {
+    font-size: 13px;
+  }
+  .pol-matches label {
+    grid-template-columns: 1fr;
+  }
+  .pol-study .pol-tabs {
+    margin-bottom: 14px;
+  }
+  .pol-study .pol-btn {
+    padding: 8px 4px;
+  }
+  .pol-study .pol-callout {
+    padding: 12px;
+  }
+  .pol-study .pol-row small {
+    font-size: 12px;
+  }
+  .pol-group .option {
+    padding: 8px 6px;
+    gap: 5px;
+  }
+  .pol-group .letter {
+    width: 24px;
+    height: 24px;
+    font-size: 13px;
+  }
+  .pol-group .option-text {
+    font-size: min(var(--size), 16px);
+  }
+}
+@media (max-width: 740px) {
+  .pol-entry {
+    padding: 17px 15px;
+    margin-top: 14px;
+  }
+  .pol-entry h2 {
+    font-size: 17px;
+  }
+  .pol-entry .row {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .pol-entry .btn {
+    padding: 0 13px;
+    flex: 1 0 auto;
+  }
+  .pol-jump select {
+    width: 100%;
+  }
+  .pol-top h1 {
+    order: 3;
+    width: 100%;
+    font-size: 20px;
+  }
+  .pol-top {
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .pol-top .btn {
+    padding: 0 13px;
+    height: 38px;
+    font-size: 14px;
+  }
+  .pol-jump {
+    gap: 6px;
+    margin-bottom: 7px;
+  }
+  .pol-jump .qtools {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .bank-info:has([data-action="p-open"]) {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+}

@@ -4,6 +4,12 @@
     "question-bank/言语理解与表达/逻辑填空.json",
     "question-bank/言语理解与表达/语句表达.json",
     "question-bank/资料分析/审题错误.json",
-    "question-bank/资料分析/计算错误.json"
+    "question-bank/资料分析/计算错误.json",
+    "question-bank/政治理论/党建与国家治理.json",
+    "question-bank/政治理论/经济与科技创新.json",
+    "question-bank/政治理论/生态文明与应急管理.json",
+    "question-bank/政治理论/民生与城市建设.json",
+    "question-bank/政治理论/国际关系与外交.json",
+    "question-bank/政治理论/马克思主义基本原理.json"
   ]
 }

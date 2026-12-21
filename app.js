@@ -97,6 +97,7 @@
     db,
     page = "dashboard",
     book,
+    politics,
     lastTick = 0,
     shownReport = null,
     restoreCandidate = null;
@@ -252,7 +253,7 @@
   function statsHtml(arr, cls = "") {
     return `<div class="stats ${cls}">${arr.map(([val, name, cl]) => `<div><b class="${cl || ""}">${esc(val)}</b><span>${name}</span></div>`).join("")}</div>`;
   }
-  function explain(q, s) {
+  function answerStats(q, s) {
     const id = q.id,
       g = s.grades[id],
       order = s.order[id];
@@ -260,22 +261,24 @@
       s.finished ? state.history.slice(state.history.indexOf(s) + 1) : state.history,
       id,
     );
-    const m = marked(q),
-      show = (pick) => Quiz.display(order, pick);
-    const stats = [
+    const show = (pick) => Quiz.display(order, pick);
+    return statsHtml([
       [show(g?.answer || q.answer), "正确答案", "green"],
       [g ? show(g.pick) : "未答", "你的答案", g ? (g.right ? "green" : "red") : ""],
       [show(prior.pick) || "—", "上次答案"],
       [clock(s.times[id] || 0), "本题用时", "blue"],
       [prior.wrong + (g?.right === false ? 1 : 0), "累计答错"],
-    ];
+    ]);
+  }
+  function explain(q, s) {
+    const id = q.id, m = marked(q), order = s.order[id];
     const errorType = q.subject === "资料分析" && analysisErrors.includes(q.chapter);
     const topics = unique([...(errorType ? [] : [q.chapter]), ...(q.tags || [])]);
     const analysis = esc(q.analysis)
       .replace(/^(?:【速算笔记】.+|【考场速算】)$/gm, '<strong class="red">$&</strong>')
       .replace(/^【常规算法】$/gm, "<strong>$&</strong>");
     return `<div class="explanation">
-      ${statsHtml(stats)}
+      ${answerStats(q, s)}
       <div class="row spread"><h3>解析</h3>${button("master", icon("tick") + (m.mastered ? "已掌握" : "标为掌握"), m.mastered ? "green" : "quiet", attr("id", id))}</div>
       <p class="prose">${analysis}</p>
       ${q.optionAnalysis ? [...order].map((key, i) => (q.optionAnalysis[key] ? `<div class="why"><b class="${q.answer.includes(key) ? "green" : ""}">${"ABCDEFGH"[i]}</b>${esc(q.optionAnalysis[key])}</div>` : "")).join("") : ""}
@@ -349,6 +352,12 @@
         )
         .join("")}</div>
     </section>
+    ${politics ? `<section class="card pol-entry">
+      <div><h2>政治理论 · 2027 国考行政执法卷</h2>
+      <small>${politics.items.length} 道原题　逐项解析 · 判断练习 · 背诵卡片 · 广西变式</small></div>
+      <div class="row">${button("p-open", "逐题精读", "btn soft")}
+      ${button("p-start", "整套计分练习", "btn primary")}</div>
+    </section>` : ""}
     <div class="home-grid">
       <section class="card panel subjects">
         <header class="row spread"><h2>按科目练习</h2>${button("library", "全部题库" + icon("right", 15), "quiet")}</header>
@@ -509,7 +518,8 @@
       g = s.grades[id];
     if (!q || s.order[id].length !== q.options.length)
       return `<article class="card panel">第 ${i + 1} 题已从题库移除，历史成绩仍保留。</article>`;
-    const fixed = g || review,
+    const annotated = politics?.lessons.has(id),
+      fixed = g || review,
       single = state.prefs.layout === "one";
     const material = q.material
       ? `<aside class="material"><b>阅读材料</b><div class="prose">${materialBody(q.material, i)}</div></aside>`
@@ -517,13 +527,14 @@
     return `<article class="card question ${i === s.index ? "active" : ""} ${fixed ? (g ? (g.right ? "right-q" : "bad-q") : "skipped") : ""}" id="q-${i}" data-index="${i}">
       <header class="row spread">
         <div class="row identifier"><strong>${pad(i + 1)}</strong><span class="q-type">${Quiz.types[q.type]}</span><span class="subject-label">${esc(q.subject)}</span></div>
-        ${controls(id)}
+        ${controls(id, annotated && fixed)}
       </header>
-      <div class="content ${material && state.prefs.split ? "split" : ""}">
+      ${annotated ? politics.sheet(q, s, choices(q, s, review), fixed ? answerStats(q, s) : "") +
+        (fixed && marked(q).note ? meta("笔记", marked(q).note) : "") : `<div class="content ${material && state.prefs.split ? "split" : ""}">
         ${material}<section><div class="stem">${esc(q.stem)}</div>
         ${choices(q, s, review)}
         ${fixed ? explain(q, s) : ""}</section>
-      </div>
+      </div>`}
       ${
         review
           ? ""
@@ -642,7 +653,7 @@
     subset = group(f.tab).filter(
       (q) =>
         (!f.subject || q.subject === f.subject) &&
-        [q.id, q.stem, q.material, q.chapter, q.subject, ...(q.tags || []), marked(q).note]
+        [q.id, q.stem, q.source, q.material, q.chapter, q.subject, ...(q.tags || []), marked(q).note]
           .join(" ")
           .toLowerCase()
           .includes(kw),
@@ -657,6 +668,7 @@
                 status = bucket(q);
               return `<div class="bank-row">
         <div class="row bank-info"><span class="q-type">${Quiz.types[q.type]}</span>${esc(q.subject)} · ${esc(q.chapter)}
+        ${politics?.lessons.has(q.id) ? button("p-open", "国考第 " + politics.lessons.get(q.id).number + " 题 · 精读", "blue", attr("value", politics.lessons.get(q.id).number)) : ""}
         <span class="status ${status}">${tabs[status]}</span></div>
         <button class="question-link" data-action="single" ${attr("id", q.id)}>${esc(q.stem)}</button>
         <div class="row spread bank-footer"><small>重练 ${m.attempts || 0} 次 · 答错 ${m.wrong || 0} 次${m.due && !due(q) ? " · " + new Date(m.due).toLocaleDateString("zh-CN", { month: "numeric", day: "numeric" }) + " 复习" : ""}</small>
@@ -700,6 +712,7 @@
   const routes = {
     dashboard: "",
     home: "xingce",
+    politics: "politics",
     library: "library",
     history: "history",
     practice: "practice",
@@ -712,6 +725,7 @@
   function currentRoute() {
     const [key, id] = location.hash.slice(1).split("/");
     const target = Object.keys(routes).find((p) => routes[p] === key) || "dashboard";
+    if (target === "politics" && !politics) return "home";
     if (target === "report" && !shownReport) return "history";
     if (target === "practice" && !state.current) return "home";
     if (studyPages.includes(target) && !book.canOpen(target, id)) return "idioms";
@@ -763,6 +777,7 @@
         : {
             dashboard: () => dashboardView({ state, bank, book, group, icon, button, answered }),
             home: homeView,
+            politics: () => politics.view(),
             practice: practiceView,
             library: libraryView,
             report: reportView,
@@ -802,7 +817,8 @@
       .join("")}</select>`;
   function setup(items, title) {
     if (!items.length) return toast("没有可练习的题目");
-    proposal = { items, title };
+    const ordered = politics && items.every((q) => politics.lessons.has(q.id));
+    proposal = { items, title, ordered };
     const count = items.length,
       p = state.prefs;
     const sizes = Object.fromEntries([10, 20, 50].filter((k) => k < count).map((k) => [k, k + " 题"]));
@@ -812,10 +828,11 @@
       `<p class="notice">${esc(title)}　·　共 ${count} 题</p>
       ${field("mode", "答题模式", choice("mode", modes, p.mode))}
       <p class="hint">逐题练习时，单选与判断即时判分，多选需确认。整组练习在交卷后显示解析。</p>
-      ${count > 10 ? field("amount", "练习题量", choice("amount", sizes, 10)) : ""}
+      ${count > 10 ? field("amount", "练习题量", choice("amount", sizes, ordered ? count : 10)) : ""}
       ${field("layout", "页面布局", choice("layout", { one: "单题切换", list: "纵向列表" }, p.layout))}
-      ${field("shuffle", "打乱选项顺序", check("shuffle", p.shuffle))}
-      <p class="hint">判断题及依赖选项顺序的题目会保留原序。</p>
+      ${ordered ? '<p class="hint">本卷保留原题选项顺序，方便逐句对照。</p>' :
+        field("shuffle", "打乱选项顺序", check("shuffle", p.shuffle)) +
+        '<p class="hint">判断题及依赖选项顺序的题目会保留原序。</p>'}
       ${inProgress() ? '<p class="notice caution">开始新练习会将上一组交卷，已选答案将判分，未答题单独统计。</p>' : ""}
       ${actions("begin", "开始答题")}`,
     );
@@ -824,10 +841,10 @@
     const p = state.prefs;
     p.layout = $("#layout").value;
     p.mode = $("#mode").value;
-    p.shuffle = $("#shuffle").checked;
+    if (!proposal.ordered) p.shuffle = $("#shuffle").checked;
     if (inProgress()) Quiz.finish(state, byId);
     const items = proposal.items.slice(0, Number($("#amount")?.value || proposal.items.length));
-    state.current = Quiz.create(items, proposal.title, p.mode, p.shuffle);
+    state.current = Quiz.create(items, proposal.title, p.mode, !proposal.ordered && p.shuffle);
     proposal = null;
     go("practice");
   }
@@ -897,6 +914,8 @@
     Quiz.select(s, q, key);
     if (automatic(s) && q.type !== "multiple") Quiz.grade(state, q);
     refreshQuestion(q.id);
+    if (s.grades[q.id] && politics?.lessons.has(q.id) &&
+        $("#q-" + s.index)?.getBoundingClientRect().top < 0) scrollQuestion(s.index);
     save();
   }
   function confirmMulti() {
@@ -1005,6 +1024,7 @@
     if (key.startsWith("i-")) return book.handle(b);
     const article = b.closest("[data-index].question");
     if (article) activate(Number(article.dataset.index));
+    if (key.startsWith("p-")) return politics.handle(b, politicsSession(), refreshQuestion);
     switch (key) {
       case "close":
         close();
@@ -1055,7 +1075,9 @@
         break;
       case "subject":
         setup(
-          bank.filter((q) => q.subject === d.sub && (!d.chapter || q.chapter === d.chapter)),
+          d.sub === "政治理论" && !d.chapter && politics && politics.items.length === bank.filter((q) => q.subject === d.sub).length
+            ? politics.items
+            : bank.filter((q) => q.subject === d.sub && (!d.chapter || q.chapter === d.chapter)),
           d.sub + (d.chapter ? " · " + d.chapter : ""),
         );
         break;
@@ -1191,6 +1213,9 @@
       }
     }
   }
+  function politicsSession() {
+    return page === "practice" ? state.current : page === "report" ? shownReport : null;
+  }
   function bind() {
     window.addEventListener("popstate", () => go(currentRoute(), "", false));
     document.addEventListener("click", (e) => {
@@ -1218,6 +1243,7 @@
     });
     document.addEventListener("change", (e) => {
       const el = e.target;
+      if (politics && el.matches("#pol-number, select[data-pair]")) politics.change(el, politicsSession());
       if (el.id === "subject") {
         filter.subject = el.value;
         showResults();
@@ -1232,7 +1258,7 @@
         e.metaKey ||
         e.altKey ||
         e.repeat ||
-        e.target.closest("input,select,textarea,[contenteditable]")
+        e.target.closest("input,select,textarea,summary,[contenteditable]")
       )
         return;
       const s = state.current,
@@ -1319,6 +1345,18 @@
     } catch {
       db = null;
       fail("浏览器未能读取本地数据。当前为临时模式，离开前请在设置中导出备份。");
+    }
+    if (bank.some((q) => q.subject === "政治理论")) {
+      try {
+        const pack = await read("politics.json");
+        const module = Politics.create({
+          bank, pack, esc, attr, button, controls, go, setup,
+          previous: (id) => Quiz.previous(state.history, id).pick,
+        });
+        if (module.items.length) politics = module;
+      } catch (e) {
+        fail("政治理论精读资料暂时无法读取，可继续练习原题。请刷新页面重试。");
+      }
     }
     book = createIdiomBook({
       $,
