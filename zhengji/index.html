@@ -7,10 +7,11 @@
     <meta name="theme-color" content="#17594f" />
     <title>树立和践行正确政绩观 · 政治理论原文精读</title>
     <link rel="icon" href="../book.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./reader.css?v=1" />
+    <link rel="stylesheet" href="./reader.css?v=2" />
     <script defer src="./source.js?v=1"></script>
-    <script defer src="./markers.js?v=1"></script>
-    <script defer src="./reader.js?v=1"></script>
+    <script defer src="./highlights.js?v=1"></script>
+    <script defer src="./markers.js?v=2"></script>
+    <script defer src="./reader.js?v=2"></script>
   </head>
   <body>
     <div class="loading" id="loading">
@@ -22,15 +23,18 @@
     <div class="book" data-mode="mark" hidden>
       <div class="bar">
         <div class="wrap topline">
-          <a class="back" href="../#xingce" aria-label="返回行测">‹ 行测</a>
+          <a class="back" href="../#xingce" aria-label="返回行测">‹<span> 行测</span></a>
           <nav aria-label="阅读模式">
             <button data-mode="plain">纯原文</button
             ><button data-mode="mark"><span class="long">重点</span>旁批</button
             ><button data-mode="quiz">遮词自测</button>
           </nav>
           <div class="top-actions">
-            <button class="extra" id="ink" aria-label="自行标色" aria-pressed="false">标色</button
-            ><button class="extra" id="practice">联练<span class="long"> · 13 题</span></button>
+            <button class="extra" id="ink" aria-label="自行标色" aria-pressed="false">标色</button>
+            <button class="extra pin-action" id="pinTool" aria-label="标星" aria-pressed="false">
+              ☆ 标星
+            </button>
+            <button class="extra" id="practice">联练<span class="long"> · 13 题</span></button>
           </div>
         </div>
         <div class="rail">
@@ -38,16 +42,27 @@
             <div class="turn">
               <button id="prev" aria-label="上一则">‹</button>
               <div class="chapterSelect">
-                <span id="whichBadge" aria-hidden="true"></span
+                <span id="whichBadge" aria-hidden="true"
+                  ><span id="chapterName"></span><span id="chapterIndex"></span> ⌄</span
                 ><select id="which" aria-label="跳转到指定则"></select>
               </div>
               <button id="next" aria-label="下一则">›</button>
             </div>
             <div class="railbuttons">
-              <button id="toc">目录<span class="long">与搜索</span></button
-              ><button class="extra" id="stars">待复习 <span id="nf">0</span></button
-              ><button class="long" id="fromTop">回到开头 ↑</button>
+              <button id="toc">目录<span class="long">与搜索</span></button>
+              <button class="extra" id="stars">待复习 <span id="nf">0</span></button>
+              <button class="extra pin-action" id="onlyStars" aria-controls="pinned" aria-pressed="false">
+                只看星标 <span id="pinCount">0</span>
+              </button>
+              <button class="long" id="fromTop">回到开头 ↑</button>
             </div>
+          </div>
+        </div>
+        <div id="pinControls" hidden>
+          <div class="wrap pin-line">
+            <span id="pinHint" role="status"></span>
+            <button class="compact" id="confirmPin" hidden>标星选中内容</button>
+            <button class="compact" id="cancelPin" hidden>取消</button>
           </div>
         </div>
         <section class="inkbar" hidden aria-label="个人标色工具">
@@ -126,6 +141,24 @@
         </details>
         <div class="foot"><span id="status"></span><button class="extra" id="top2">回到开头 ↑</button></div>
       </main>
+      <section id="pinned" aria-label="只看星标重点" hidden>
+        <header>
+          <div class="pin-top wrap">
+            <button id="closePins" class="back">‹ 全部精读</button>
+            <h2>★ 星标重点 <span id="pinTotal"></span></h2>
+            <button class="extra" id="testPins" aria-pressed="false">遮词自测</button>
+          </div>
+          <div class="wrap pin-tools" hidden>
+            <span id="pinProgress" aria-live="polite"></span>
+            <button class="compact" id="revealPins">揭晓全部</button>
+          </div>
+        </header>
+        <p class="wrap subdued" id="pinOffline" hidden>
+          当前使用背诵提要，只列出提要和旁批星标。重新载入全文后，可以看到标过星的原文。
+        </p>
+        <div id="pinCards" class="wrap"></div>
+      </section>
+      <div id="pinNotice" hidden><span role="status"></span><button>撤销</button></div>
       <dialog id="modal">
         <div class="modalhead">
           <h2></h2>

@@ -65,13 +65,48 @@ function startReader27(data, source) {
     visible = new Set(),
     terms = [],
     rows = [],
-    sourceText = [],
     tick = 0;
+  // 恢复星标时需要先确认每一则的正文长度。
+  const paragraphs = M.map((r, i) => (isFull ? userSource[i].paras : r.memo));
+  const sourceText = paragraphs.map((parts) => parts.join(""));
   function heading(r) {
     return "第" + r.n + "则";
   }
   const gradeTitle = (r, k) =>
     r.id === 20 && k < 2 ? "国考第 1 题③ · 分句" : r.id === 23 && k === 0 ? "据国考第 1 题②改写" : "自拟变式";
+  const pins = Highlights.create({
+    meta: M,
+    rows,
+    sourceText,
+    isFull,
+    read,
+    save,
+    escape: e,
+    heading,
+    writable: () => writable,
+    redraw: (i) => ink.draw(i),
+    prepare: () => {
+      if (modal.open) close();
+      if (ink.active()) ink.finish();
+    },
+    refresh: resize,
+    returnTo: ([n, k, end]) => {
+      if (mode !== "mark") {
+        mode = "mark";
+        visible.clear();
+        render();
+      }
+      go(n);
+      const row = rows[n - 1];
+      if (end == null) {
+        focusNote(row, k, true);
+        if (small.matches) mobileNotes(M[n - 1], k);
+      } else {
+        const target = row.querySelector('[data-pin-start="' + k + '"]');
+        if (target) target.scrollIntoView({ block: "center" });
+      }
+    },
+  });
   function comment(r, k) {
     const it = r.items[k];
     return (
@@ -81,7 +116,9 @@ function startReader27(data, source) {
       e(it.title) +
       "</h3><small>" +
       gradeTitle(r, k) +
-      "</small></div>" +
+      "</small>" +
+      pins.button(r.id, k) +
+      "</div>" +
       '<div class="rewrite bad"><i aria-label="错误">✗</i><p>' +
       it.bad +
       "</p></div>" +
@@ -206,8 +243,7 @@ function startReader27(data, source) {
       aside = node("aside");
     row.setAttribute("aria-labelledby", "title" + r.id);
     const full = isFull;
-    const original = isFull ? userSource[r.id - 1].paras : r.memo;
-    sourceText.push(original.join(""));
+    const original = paragraphs[r.id - 1];
     a.innerHTML =
       '<div class="line"><h2 id="title' +
       r.id +
@@ -232,7 +268,7 @@ function startReader27(data, source) {
     a.append(origin);
     const lower = node("div", "minifoot");
     lower.innerHTML =
-      '<button class="fav" aria-pressed="false">☆ 待复习</button><div class="quizonly"><span class="quizcount"></span><button class="compact oneShow"></button></div>' +
+      '<button class="fav" aria-pressed="false">＋ 待复习</button><div class="quizonly"><span class="quizcount"></span><button class="compact oneShow"></button></div>' +
       '<div class="markonly"><button class="compact moresec">拓展与考法 ＋</button></div>';
     a.append(lower);
     const extension = node("div", "moresec");
@@ -325,7 +361,7 @@ function startReader27(data, source) {
       const b = one(".fav", row),
         added = stars.has(i + 1);
       pressed(b, added);
-      b.textContent = added ? "★ 已加入待复习" : "☆ 待复习";
+      b.textContent = added ? "✓ 已加入待复习" : "＋ 待复习";
     });
   }
   function focusNote(row, k, move = false) {
@@ -458,6 +494,7 @@ function startReader27(data, source) {
     });
   }
   const ink = Markers.create({
+    pins,
     rows,
     sourceText,
     isFull,
@@ -491,6 +528,7 @@ function startReader27(data, source) {
     updateStars();
     setOptions();
     ink.afterRender();
+    pins.update();
     resize();
   }
   terms.forEach(({ w, r }, i) => {
@@ -590,7 +628,8 @@ function startReader27(data, source) {
     }
     current = i;
     $("which").value = current;
-    $("whichBadge").textContent = heading(M[i - 1]) + "　" + num(i) + " / 27 ⌄";
+    $("chapterName").textContent = heading(M[i - 1]) + "　";
+    $("chapterIndex").textContent = num(i) + " / 27";
     $("prev").disabled = current === 1;
     $("next").disabled = current === 27;
     one(".meter i").style.width = (100 * i) / 27 + "%";
@@ -623,7 +662,7 @@ function startReader27(data, source) {
       if (tick) return;
       tick = requestAnimationFrame(() => {
         tick = 0;
-        if (!modal.open) setCurrent(measure());
+        if (!modal.open && !pins.active()) setCurrent(measure());
       });
     },
     { passive: true },
@@ -637,7 +676,7 @@ function startReader27(data, source) {
     openPop(
       favs ? "待复习 · " + stars.size + " 则" : "目录与搜索",
       '<input type="search" placeholder="输入则数、考点或正文关键词" aria-label="搜索各则">' +
-        '<div class="miniNav"><button class="compact" id="allidx">全部 27 则</button><button class="compact" id="favidx">★ 待复习</button><button class="compact" id="examidx">国考第 1 题关联</button><button class="compact" id="commonidx">易混搭配</button></div><div class="contents"></div>',
+        '<div class="miniNav"><button class="compact" id="allidx">全部 27 则</button><button class="compact" id="favidx">待复习</button><button class="compact" id="examidx">国考第 1 题关联</button><button class="compact" id="commonidx">易混搭配</button></div><div class="contents"></div>',
     );
     let subset = favs ? "fav" : "all";
     const input = one("input", panel),
@@ -670,7 +709,7 @@ function startReader27(data, source) {
             r.id +
             '"><b>' +
             num(r.id) +
-            (stars.has(r.id) ? " ★" : "") +
+            (stars.has(r.id) ? " ✓" : "") +
             "</b>" +
             e(r.title) +
             "<small>" +
@@ -687,7 +726,7 @@ function startReader27(data, source) {
         }).join("") ||
         '<p class="subdued">' +
           (subset === "fav" && !stars.size
-            ? "还没有标记。点击任意一则下方的“☆ 待复习”，下次就能从这里找到它。"
+            ? "点一则下方的“＋ 待复习”可收下整则。只想记一句话或一个考点时，请用“☆ 标星”。"
             : "没有匹配结果。可试试“党性”或“高质量发展”。") +
           "</p>";
       all(".miniNav button", panel).forEach((b) => {
@@ -890,7 +929,8 @@ function startReader27(data, source) {
       };
     };
   $("status").textContent =
-    source.via + (writable ? "　·　个人标色、待复习和联练进度保存在本机浏览器" : "　·　本次记录仅在本页有效");
+    source.via +
+    (writable ? "　·　星标、标色、待复习和联练进度保存在本机浏览器" : "　·　本次记录仅在本页有效");
   $("loading").remove();
   book.hidden = false;
   document.title = "树立和践行正确政绩观 · " + (isFull ? "27 则原文精读" : "27 则背诵与自测");
@@ -912,6 +952,7 @@ function startReader27(data, source) {
     if (id) go(+id[1]);
   });
   book.dataset.source = isFull ? "source" : "memo";
+  pins.sync();
 }
 boot().catch(() => {
   const loading = document.getElementById("loading");

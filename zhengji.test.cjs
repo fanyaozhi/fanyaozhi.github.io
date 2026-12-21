@@ -3,6 +3,7 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { meta, refs, tests } = require("./zhengji/study.json");
 const { edit, validRanges } = require("./zhengji/markers.js");
+const { model } = require("./zhengji/highlights.js");
 const { parse, checksum } = require("./zhengji/source.js");
 const { bank } = require("./check-questions.cjs");
 
@@ -93,6 +94,79 @@ test("跨颜色改写、重合、合并、局部擦除保留两侧，旧数据�
     "bad",
   ])
     assert.equal(validRanges(bad, 10), false);
+});
+function createPins(storage, isFull = true) {
+  return model({
+    meta,
+    isFull,
+    sourceText: meta.map((r) => (isFull ? "字".repeat(r.lens.reduce((a, b) => a + b, 0)) : r.memo.join(""))),
+    read: (key, fallback) => structuredClone(storage[key] ?? fallback),
+    save: (key, value) => (storage[key] = structuredClone(value)),
+  });
+}
+test("自选原文和旁批考点按原文位置排序，重开后仍可取消和恢复", () => {
+  const storage = { stars: [3, 8], "ink.original.1": [[[1, 2, "#ffdc38"]]] };
+  const db = createPins(storage);
+  assert.equal(db.count(), 0);
+  for (const pin of [
+    [27, 60, 82],
+    [8, 1],
+    [8, 22, 30],
+    [8, 0],
+    [8, 3, 5],
+  ])
+    assert.equal(db.toggle(pin), true);
+  const reloaded = createPins(storage);
+  assert.deepEqual(reloaded.list(), [
+    [8, 3, 5],
+    [8, 0],
+    [8, 22, 30],
+    [8, 1],
+    [27, 60, 82],
+  ]);
+  assert.ok(reloaded.has(8, 0));
+  assert.equal(reloaded.toggle([8, 0]), false);
+  assert.equal(reloaded.toggle([8, 3, 5]), false);
+  assert.deepEqual(createPins(storage).ranges(8), [[8, 22, 30]]);
+  assert.equal(reloaded.toggle([8, 3, 5]), true);
+  assert.equal(createPins(storage).count(), 4);
+  assert.deepEqual(storage.stars, [3, 8]);
+  assert.deepEqual(storage["ink.original.1"], [[[1, 2, "#ffdc38"]]]);
+});
+test("原文和提要的文字位置分开保存，两个版本共用全部 98 组考点星标", () => {
+  const storage = {};
+  const db = createPins(storage);
+  db.toggle([8, 0, 4]);
+  for (const r of meta) r.items.forEach((_, i) => db.toggle([r.id, i]));
+  const offline = createPins(storage, false);
+  assert.equal(offline.list().length, 98);
+  assert.deepEqual(offline.ranges(8), []);
+  offline.toggle([8, 1, 3]);
+  offline.toggle([27, 0]);
+  assert.equal(createPins(storage).has(27, 0), false);
+  assert.deepEqual(createPins(storage).ranges(8), [[8, 0, 4]]);
+  assert.deepEqual(createPins(storage, false).ranges(8), [[8, 1, 3]]);
+});
+test("忽略重复、损坏或越界的星标记录", () => {
+  const db = createPins({
+    "pins.original.1": [
+      null,
+      "1",
+      [],
+      [0, 0, 5],
+      [28, 1, 3],
+      [8, -1, 5],
+      [8, 1, 1],
+      [8, 0, 55],
+      [8, 1, 2],
+      [8, 1, 2],
+    ],
+    "pins.topics.1": [false, [8, -1], [8, "0"], [8, 4], [8, 0], [8, 0]],
+  });
+  assert.deepEqual(db.list(), [
+    [8, 1, 2],
+    [8, 0],
+  ]);
 });
 test("跨则联练仅关联既有国考题，未增加错题本记录", () => {
   const q = bank.find((v) => v.id === "GX-6f788e9c04ae0bb9");

@@ -46,6 +46,7 @@ const Markers = (() => {
     );
   }
   function create({
+    pins,
     rows,
     sourceText,
     isFull,
@@ -76,6 +77,7 @@ const Markers = (() => {
     const paragraphs = rows.map((row) => Array.from(row.querySelectorAll(".passage")));
     let selectedColor = validColor(read("color")) ? read("color") : palette[0][1];
     let painting = false,
+      pinning = false,
       anchor = null,
       pending = null,
       noticeTimer;
@@ -85,6 +87,8 @@ const Markers = (() => {
       $("undoInk").disabled = !undoStack.length;
       $("inkCount").textContent = count();
       $("cancelInk").hidden = !anchor && !pending;
+      $("cancelPin").hidden = !anchor && !pending;
+      $("confirmPin").hidden = !pending;
       for (const b of toolbar.querySelectorAll("button[data-color]"))
         press(b, b.dataset.color === selectedColor);
       press($("eraser"), selectedColor === null);
@@ -94,6 +98,11 @@ const Markers = (() => {
     };
     function hint(text, temporary = false) {
       clearTimeout(noticeTimer);
+      if (pinning) {
+        $("pinHint").textContent = text || "点首字和末字标星，点已标星的文字可取消。";
+        controls();
+        return;
+      }
       $("inkInfo").textContent =
         text ||
         (selectedColor ? "点首字、末字上色，或选词后点色块。" : "点已标色的字擦除整段，或选词后点擦除。");
@@ -103,7 +112,7 @@ const Markers = (() => {
     // 只包裹可见的文本节点，保留原有的红字、各组跳转和自测事件。
     function unwrap(i) {
       for (const p of paragraphs[i]) {
-        for (const n of p.querySelectorAll("[data-char],mark[data-note]"))
+        for (const n of p.querySelectorAll("[data-char],mark[data-note],mark[data-pinned]"))
           n.replaceWith(document.createTextNode(n.textContent));
         p.normalize();
       }
@@ -113,7 +122,23 @@ const Markers = (() => {
     };
     function draw(i) {
       unwrap(i);
-      if (mode() !== "mark" || (!painting && !marks[i].length)) return;
+      const pinned = pins.ranges(i + 1);
+      if (mode() !== "mark" || (!painting && !marks[i].length && !pinned.length)) return;
+      function decorate(el, at) {
+        const color = marks[i].find(([a, b]) => a <= at && b > at);
+        if (color) {
+          el.dataset.note = color[0];
+          background(el, color[2]);
+        }
+        const pin = pinned.find(([, a]) => a === at) || pinned.find(([, a, b]) => a <= at && at < b);
+        if (pin) {
+          el.dataset.pinned = pin[1];
+          if (pin[1] === at) el.dataset.pinStart = at;
+        }
+      }
+      const edges = [
+        ...new Set([...marks[i].flatMap(([a, b]) => [a, b]), ...pinned.flatMap(([, a, b]) => [a, b])]),
+      ].sort((a, b) => a - b);
       let offset = 0;
       for (const p of paragraphs[i]) {
         p.dataset.offset = offset;
@@ -132,31 +157,20 @@ const Markers = (() => {
               const span = document.createElement("span");
               span.dataset.char = at;
               span.textContent = ch;
-              const range = marks[i].find(([a, b]) => a <= at && b > at);
-              if (range) {
-                span.dataset.note = range[0];
-                background(span, range[2]);
-              }
+              decorate(span, at);
               fragment.append(span);
               at += ch.length;
             }
           } else {
-            let last = start;
-            for (const [a, b, c] of marks[i]) {
-              if (a >= end) break;
-              if (start >= b) continue;
-              const from = Math.max(start, a),
-                to = Math.min(end, b);
-              fragment.append(t.data.slice(last - start, from - start));
+            // 在两种标记的边界分别切开，标色和星标互不覆盖。
+            let from = start;
+            for (const to of [...edges.filter((pos) => pos > start && pos < end), end]) {
               const mark = document.createElement("mark");
-              mark.dataset.note = a;
+              decorate(mark, from);
               mark.textContent = t.data.slice(from - start, to - start);
-              background(mark, c);
-              fragment.append(mark);
-              last = to;
+              fragment.append(mark.attributes.length ? mark : mark.textContent);
+              from = to;
             }
-            if (last === start) continue;
-            fragment.append(t.data.slice(last - start));
           }
           t.replaceWith(fragment);
         }
@@ -213,7 +227,7 @@ const Markers = (() => {
       if (s) {
         cancel();
         pending = s;
-        hint("已选 " + (s[2] - s[1]) + " 字，请点色块或擦除。");
+        hint("已选 " + (s[2] - s[1]) + (pinning ? " 字" : " 字，请点色块或擦除。"));
       }
     }
     function choose(color) {
@@ -244,6 +258,15 @@ const Markers = (() => {
       cancel();
       window.getSelection()?.removeAllRanges();
     };
+    $("cancelPin").onclick = $("cancelInk").onclick;
+    function star(selection) {
+      cancel();
+      window.getSelection()?.removeAllRanges();
+      pins.starRange(...selection);
+    }
+    $("confirmPin").onclick = () => {
+      if (pending) star(pending);
+    };
     $("undoInk").onclick = () => {
       if (!undoStack.length) return;
       const [i, v] = undoStack.pop();
@@ -254,15 +277,24 @@ const Markers = (() => {
       if (r.bottom < 200 || r.top > innerHeight) go(i + 1);
       hint(writable() ? "已撤销上一次操作。" : "本次操作仅在本页有效。", true);
     };
-    const inkBtn = $("ink");
-    function setState(on) {
+    const inkBtn = $("ink"),
+      pinBtn = $("pinTool");
+    function setState(on, starTool = false) {
       painting = on;
+      pinning = on && starTool;
       cancel();
       if (on && !selectedColor) selectedColor = validColor(read("color")) ? read("color") : palette[0][1];
-      press(inkBtn, on);
-      inkBtn.textContent = on ? "完成" : "标色";
-      inkBtn.setAttribute("aria-label", on ? "完成标色" : "自行标色");
-      toolbar.hidden = !on;
+      press(inkBtn, on && !pinning);
+      inkBtn.textContent = on && !pinning ? "完成" : "标色";
+      inkBtn.setAttribute("aria-label", on && !pinning ? "完成标色" : "自行标色");
+      press(pinBtn, pinning);
+      pinBtn.textContent = pinning ? "完成" : "☆ 标星";
+      pinBtn.setAttribute("aria-label", pinning ? "完成标星" : "标星");
+      pinBtn.hidden = mode() !== "mark" || (on && !pinning);
+      inkBtn.hidden = mode() !== "mark" || pinning;
+      toolbar.hidden = !on || pinning;
+      $("pinControls").hidden = !pinning;
+      book.classList.toggle("pinning", pinning);
       book.classList.toggle("painting", on);
       if (on) {
         hint();
@@ -270,20 +302,31 @@ const Markers = (() => {
       }
       resize();
     }
-    inkBtn.onclick = () => {
-      const captured = selection(),
+    let capturedPin = null;
+    pinBtn.onpointerdown = () => {
+      capturedPin = selection();
+    };
+    function changeTool(starTool) {
+      const captured = (starTool && capturedPin) || selection(),
         bar = document.querySelector(".bar");
+      capturedPin = null;
+      if (starTool && !painting && captured) {
+        star(captured);
+        return;
+      }
       const ref = rows.find((r) => r.getBoundingClientRect().bottom > bar.offsetHeight + 30);
       const delta = ref ? ref.getBoundingClientRect().top - bar.offsetHeight : 0;
       const hold = scrollY > 5;
-      setState(!painting);
+      setState(!painting, starTool);
       rows.forEach((_, i) => draw(i));
       if (hold && ref) window.scrollBy(0, ref.getBoundingClientRect().top - bar.offsetHeight - delta);
       if (painting && captured) {
         pending = captured;
         hint("已选 " + (captured[2] - captured[1]) + " 字，请点颜色。");
       }
-    };
+    }
+    inkBtn.onclick = () => changeTool(false);
+    pinBtn.onclick = () => changeTool(true);
     $("sheets").addEventListener(
       "click",
       (ev) => {
@@ -301,6 +344,20 @@ const Markers = (() => {
         const i = Number(char.closest(".spread").dataset.ix) - 1;
         const at = Number(char.dataset.char),
           end = at + char.textContent.length;
+        if (pinning) {
+          if (!anchor || anchor.i !== i) {
+            const prior = pins.ranges(i + 1).find(([, a]) => a === Number(char.dataset.pinned));
+            if (prior) {
+              star([i, prior[1], prior[2]]);
+              return;
+            }
+            cancel();
+            anchor = { node: char, at, end, i };
+            char.classList.add("beginMark");
+            hint("从“" + char.textContent + "”开始，请点末字。");
+          } else star([i, Math.min(anchor.at, at), Math.max(anchor.end, end)]);
+          return;
+        }
         if (!selectedColor) {
           const pick = marks[i].find(([a, b]) => a <= at && at < b);
           if (pick) apply(i, pick[0], pick[1], null);
@@ -350,6 +407,10 @@ const Markers = (() => {
     };
     return {
       active: () => painting,
+      draw,
+      finish: () => {
+        if (painting) changeTool(false);
+      },
       cancel,
       beforeRender() {
         if (painting) setState(false);
@@ -357,9 +418,10 @@ const Markers = (() => {
       },
       afterRender() {
         inkBtn.hidden = mode() !== "mark";
+        pinBtn.hidden = mode() !== "mark";
         if (mode() === "mark")
           rows.forEach((_, i) => {
-            if (marks[i].length) draw(i);
+            if (marks[i].length || pins.ranges(i + 1).length) draw(i);
           });
       },
     };

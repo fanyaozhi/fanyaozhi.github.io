@@ -1937,3 +1937,373 @@ main.wrap {
     min-width: 23px;
   }
 }
+
+/* 星标独立于个人底色，也不改写正文里的文字。 */
+.book {
+  --amber: #865008;
+  --honey: #fff5db;
+}
+.book .pin-action,
+.book .extra.pin-action {
+  border-radius: 7px;
+  border: 1px solid #e8d4a3;
+  color: var(--amber);
+  background: #fffaf0;
+  font:
+    600 14px/1.5 "PingFang SC",
+    system-ui,
+    sans-serif;
+  padding: 5px 10px;
+  min-height: 34px;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.book .pin-action[aria-pressed="true"],
+.book .pin-action:hover {
+  background: var(--honey);
+  color: #855000;
+  border-color: #dfbe77;
+}
+.book #pinTool[aria-pressed="true"],
+#testPins[aria-pressed="true"] {
+  background: var(--jade);
+  border-color: var(--jade);
+  color: white;
+}
+#pinControls {
+  border-top: 1px solid #eadcbf;
+  color: #825012;
+  background: #fffaed;
+}
+.book .bar .pin-line {
+  justify-content: center;
+  min-height: 43px;
+  font-size: 14px;
+  line-height: 1.6;
+  gap: 10px;
+  padding: 4px 0;
+}
+.pin-line button {
+  white-space: nowrap;
+}
+.book .pin-line .compact {
+  background: #f7ebd3;
+  color: #70440c;
+}
+.book .passage [data-pinned] {
+  box-shadow: inset 0 -0.12em #f1c257;
+  background-color: transparent;
+}
+.book .passage [data-pin-start]::before,
+.book[data-mode="mark"] .term.pinTerm::before,
+.book .pinTab::before {
+  content: "★";
+  position: relative;
+  color: #b0720b;
+  font-family: system-ui, sans-serif;
+  font-size: 0.64em;
+  vertical-align: 0.33em;
+  margin-right: 1px;
+  line-height: 0;
+  pointer-events: none;
+}
+.book[data-mode="mark"] .term.pinTerm:has([data-pin-start])::before {
+  display: none;
+}
+.book .pinTab:before {
+  font-size: 11px;
+  vertical-align: 0.08em;
+}
+.book .kicker .pointPin {
+  font-size: 13px;
+  margin-left: auto;
+  padding: 4px 8px;
+}
+.book .kicker h3 {
+  margin-right: auto;
+}
+.book.only-pins > .bar,
+.book.only-pins > main {
+  display: none;
+}
+#pinned {
+  min-height: 100dvh;
+  padding-bottom: calc(58px + env(safe-area-inset-bottom));
+}
+#pinned header {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  z-index: 3;
+}
+#pinned .wrap {
+  max-width: 780px;
+}
+.pin-top,
+.pin-tools,
+.pinHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pin-top {
+  min-height: 62px;
+}
+.pin-top h2 {
+  font: 700 19px/1.4 var(--serif);
+  color: var(--amber);
+}
+#pinTotal {
+  font-size: 16px;
+  font-family: system-ui, sans-serif;
+}
+.pin-tools {
+  font-size: 14px;
+  color: var(--muted);
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+}
+.pinCard,
+.pinEmpty {
+  background: var(--paper);
+  border-radius: 13px;
+  border: 1px solid #d5ded7;
+  padding: 19px 24px 14px;
+  margin-top: 16px;
+  box-shadow: 0 3px 10px #233c2f05;
+}
+.pinHead h3 {
+  font-size: 15px;
+  color: var(--jade);
+}
+.pinCard .pointPin {
+  font-size: 13px;
+}
+.pinGood,
+.pinAnswer,
+.pinExcerpt {
+  display: block;
+  margin: 13px 0 10px;
+  width: 100%;
+  overflow-wrap: anywhere;
+  font: 500 22px/1.9 var(--serif);
+  text-align: left;
+}
+.pinAnswer b,
+.pinGood b {
+  color: var(--red);
+}
+.pinDetail {
+  margin-top: 7px;
+}
+.pinDetail summary {
+  color: var(--jade);
+  font-size: 14px;
+  padding: 5px 0;
+  cursor: pointer;
+}
+.pinCard .pinLocate {
+  display: block;
+  margin: 7px 0 0 auto;
+  font-size: 14px;
+}
+.pinBlank {
+  display: inline-block;
+  background: #e6f0ea;
+  border-bottom: 1px solid #639984;
+  border-radius: 5px;
+  color: var(--jade);
+  padding: 3px 15px;
+  font:
+    550 15px/1.7 system-ui,
+    sans-serif;
+}
+.pinEmpty {
+  padding: 34px 26px;
+  text-align: center;
+}
+.pinEmpty h3 {
+  color: var(--jade);
+  font-size: 20px;
+}
+.pinEmpty p {
+  max-width: 390px;
+  text-align: left;
+  margin: 13px auto 20px;
+  color: var(--muted);
+}
+#pinNotice {
+  position: fixed;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  padding: 6px 13px 6px 17px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.5;
+  border-radius: 10px;
+  background: #184b42;
+  box-shadow: 0 4px 18px #18332a27;
+  width: max-content;
+  max-width: 95vw;
+  pointer-events: none;
+}
+#pinNotice button {
+  pointer-events: auto;
+  color: #ffe59b;
+  font-weight: 600;
+  padding: 6px;
+  white-space: nowrap;
+}
+#modal #pinNotice {
+  position: sticky;
+  transform: none;
+  left: auto;
+  bottom: 7px;
+  margin: 0 auto 8px;
+  max-width: 98%;
+}
+@media (max-width: 1020px) {
+  .bar .railbuttons {
+    gap: 8px;
+  }
+  .bar .chapterSelect select {
+    max-width: 31vw;
+  }
+}
+@media (max-width: 760px) {
+  .book .bar .pin-line {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .book .pin-line .compact {
+    font-size: 13px;
+  }
+  .book .bar .railbuttons {
+    gap: 7px;
+  }
+  .book .bar .extra.pin-action {
+    font-size: 13px;
+    padding: 4px 7px;
+  }
+  .book .bar .railbuttons .extra {
+    min-height: 34px;
+  }
+  .book #whichBadge {
+    min-width: 118px;
+    font-size: 13px;
+  }
+  .pin-top h2 {
+    font-size: 17px;
+  }
+  .pin-top {
+    min-height: 56px;
+  }
+  #pinned .pin-top button {
+    font-size: 14px;
+  }
+  .pinCard {
+    padding: 15px 17px 11px;
+    margin-top: 12px;
+  }
+  .pinGood,
+  .pinAnswer,
+  .pinExcerpt {
+    font-size: 20px;
+    line-height: 1.85;
+  }
+  .pinHead h3 {
+    font-size: 14px;
+  }
+}
+@media (max-width: 430px) {
+  .book .bar .top-actions {
+    gap: 4px;
+  }
+  .book .bar .top-actions .extra {
+    padding-inline: 6px;
+  }
+  .book .bar nav button {
+    padding-inline: 6px;
+    white-space: nowrap;
+  }
+  .book .bar .turn button {
+    min-width: 22px;
+  }
+  .book .bar .railbuttons .extra {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+  .book #whichBadge {
+    min-width: 95px;
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+  .book .bar .railbuttons {
+    gap: 5px;
+  }
+}
+@media (max-width: 375px) {
+  .book .bar nav button {
+    padding-inline: 4px;
+  }
+  #chapterName {
+    display: none;
+  }
+  .book .bar .railbuttons {
+    gap: 4px;
+  }
+  .book #whichBadge {
+    min-width: 75px;
+  }
+  .book .bar #stars {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  .book .bar #stars #nf {
+    display: none;
+  }
+  .book .bar .railbuttons #onlyStars {
+    padding-inline: 5px;
+  }
+  .book .bar .wrap.rails {
+    gap: 4px;
+  }
+  .book .bar .turn button {
+    min-width: 19px;
+  }
+  .book .bar .top-actions .extra {
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+  #pinned .pin-top .extra {
+    padding-inline: 6px;
+  }
+  .pin-top h2 {
+    font-size: 15px;
+  }
+  .pinCard .pointPin {
+    font-size: 12px;
+  }
+}
+@media (max-width: 354px) {
+  .book .topline .back {
+    font-size: 24px;
+    min-width: 22px;
+    text-align: center;
+    line-height: 1;
+  }
+  .book .topline .back span {
+    display: none;
+  }
+  .book .bar .top-actions .extra {
+    padding-inline: 4px;
+  }
+}
