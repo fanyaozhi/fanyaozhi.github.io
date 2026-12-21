@@ -757,7 +757,6 @@ button:disabled {
 .railbuttons,
 .startline,
 .quizinner,
-.minifoot,
 .tagbox,
 .miniNav {
   display: flex;
@@ -800,9 +799,6 @@ button:disabled {
 .railbuttons .extra {
   font-size: 13px;
   padding: 3px 9px;
-}
-#nf {
-  font-variant-numeric: tabular-nums;
 }
 .meter {
   height: 2px;
@@ -851,6 +847,8 @@ main {
 [data-mode="quiz"] .quizonly {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  margin-top: 15px;
   gap: 15px;
 }
 .spread {
@@ -919,7 +917,7 @@ main {
 [data-mode="quiz"] .term[data-open="true"] {
   border-bottom: 1px dotted var(--red);
 }
-.book:not([data-mode="mark"]) :is(.topic, .bridge, .markonly, .extras, .fromnotes, .case, .moresec) {
+.book:not([data-mode="mark"]) :is(.topic, .extras, .fromnotes, .case) {
   display: none;
 }
 .book:not([data-mode="mark"]) .passage {
@@ -929,17 +927,9 @@ main {
   margin-top: 10px;
   overflow-wrap: anywhere;
 }
-.minifoot {
-  margin-top: 15px;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 7px;
-  font-size: 14px;
-}
 .compact,
 .jumper,
-.linkbtn,
-.fav {
+.linkbtn {
   color: var(--jade);
   border-radius: 5px;
   font-weight: 550;
@@ -947,10 +937,6 @@ main {
   padding: 3px 7px;
   background: #edf3ef;
   line-height: 1.7;
-}
-.fav[aria-pressed="true"] {
-  color: #815712;
-  background: #f7ebd3;
 }
 .jumper,
 .linkbtn {
@@ -961,28 +947,6 @@ main {
   text-underline-offset: 4px;
   padding: 2px 4px;
 }
-.bridge {
-  font-size: 15px;
-  margin-top: 17px;
-  border-left: 3px solid #bdcfc2;
-  background: #f5f7f3;
-  padding: 12px 15px;
-  color: #42524f;
-  border-radius: 0 6px 6px 0;
-  line-height: 1.8;
-}
-.bridge strong {
-  color: var(--jade);
-  margin-right: 9px;
-}
-.bridge .cite {
-  display: flex;
-  gap: 6px 14px;
-  flex-wrap: wrap;
-  font-size: 13px;
-  margin-top: 6px;
-}
-.bridge details > summary,
 .sources summary {
   cursor: pointer;
   color: var(--jade);
@@ -1167,9 +1131,6 @@ dialog::backdrop {
 }
 .panel .extras {
   display: none;
-}
-.panel .bridge {
-  display: block;
 }
 .panel input[type="search"],
 .panel textarea {
@@ -1406,23 +1367,13 @@ dialog::backdrop {
     position: static;
     padding: 6px 18px 16px;
   }
-  .bridge {
-    font-size: 14px;
-    padding: 10px 12px;
-    margin-top: 12px;
-  }
-  .minifoot,
   .miniNav {
     gap: 7px;
     font-size: 13px;
   }
-  .fav,
   .compact,
   .linkbtn {
     font-size: 13px;
-  }
-  .starHint {
-    display: none;
   }
   .toggler {
     margin-top: 10px;
@@ -1511,10 +1462,6 @@ dialog::backdrop {
   .turn select {
     max-width: 44vw;
     font-size: 13px;
-  }
-  .extra#stars {
-    font-size: 12px;
-    padding-inline: 5px;
   }
   #count {
     font-size: 11px;
@@ -2187,11 +2134,15 @@ main.wrap {
     font-size: 13px;
   }
   .book .bar .railbuttons {
-    gap: 7px;
+    gap: 12px;
   }
   .book .bar .extra.pin-action {
     font-size: 13px;
     padding: 4px 7px;
+  }
+  .book .bar #onlyStars {
+    padding-inline: 10px;
+    font-size: 14px;
   }
   .book .bar .railbuttons .extra {
     min-height: 34px;
@@ -2234,20 +2185,10 @@ main.wrap {
     padding-inline: 6px;
     white-space: nowrap;
   }
-  .book .bar .turn button {
-    min-width: 22px;
-  }
-  .book .bar .railbuttons .extra {
-    font-size: 12px;
-    padding-inline: 5px;
-  }
   .book #whichBadge {
     min-width: 95px;
     font-size: 12px;
     letter-spacing: 0;
-  }
-  .book .bar .railbuttons {
-    gap: 5px;
   }
 }
 @media (max-width: 375px) {
@@ -2257,27 +2198,8 @@ main.wrap {
   #chapterName {
     display: none;
   }
-  .book .bar .railbuttons {
-    gap: 4px;
-  }
   .book #whichBadge {
     min-width: 75px;
-  }
-  .book .bar #stars {
-    font-size: 12px;
-    padding-inline: 4px;
-  }
-  .book .bar #stars #nf {
-    display: none;
-  }
-  .book .bar .railbuttons #onlyStars {
-    padding-inline: 5px;
-  }
-  .book .bar .wrap.rails {
-    gap: 4px;
-  }
-  .book .bar .turn button {
-    min-width: 19px;
   }
   .book .bar .top-actions .extra {
     padding-inline: 5px;

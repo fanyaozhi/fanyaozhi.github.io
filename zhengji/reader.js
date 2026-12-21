@@ -1,6 +1,6 @@
 "use strict";
 async function boot() {
-  const res = await fetch("./study.json?v=1");
+  const res = await fetch("./study.json?v=2");
   if (!res.ok) throw Error("无法打开精读材料");
   const data = await res.json();
   const source = await ReadingSource.get(data.meta);
@@ -56,7 +56,6 @@ function startReader27(data, source) {
       writable = false;
     }
   }
-  const stars = new Set(read("stars", []).filter((n) => n > 0 && n < 28));
   let picks = read("picks", []),
     current = 1,
     lastPractice = 0;
@@ -153,16 +152,6 @@ function startReader27(data, source) {
       '<button class="compact allcomm">全部 ' +
       n +
       " 组</button></div></div>"
-    );
-  }
-  function bridge(r) {
-    return (
-      '<div class="bridge"><strong>' +
-      e(r.extraTitle) +
-      "</strong>" +
-      e(r.extra) +
-      (r.refs.length ? '<div class="cite">' + r.refs.map((k) => link(k)).join("") + "</div>" : "") +
-      "</div>"
     );
   }
   $("retrySource").onclick = () => location.reload();
@@ -266,15 +255,9 @@ function startReader27(data, source) {
     origin.removeAttribute("style");
     origin.textContent = userSource ? userSource[r.id - 1].date : "原文日期　" + r.date;
     a.append(origin);
-    const lower = node("div", "minifoot");
-    lower.innerHTML =
-      '<button class="fav" aria-pressed="false">＋ 待复习</button><div class="quizonly"><span class="quizcount"></span><button class="compact oneShow"></button></div>' +
-      '<div class="markonly"><button class="compact moresec">拓展与考法 ＋</button></div>';
-    a.append(lower);
-    const extension = node("div", "moresec");
-    extension.hidden = true;
-    extension.innerHTML = bridge(r);
-    a.append(extension);
+    const quiz = node("div", "quizonly");
+    quiz.innerHTML = '<span class="quizcount"></span><button class="compact oneShow"></button>';
+    a.append(quiz);
     const tog = node("button", "toggler");
     tog.setAttribute("aria-expanded", "false");
     tog.textContent = "查看 " + r.items.length + " 组辨析与解析";
@@ -284,17 +267,6 @@ function startReader27(data, source) {
     row.append(a, aside);
     $("sheets").append(row);
     rows.push(row);
-    one(".fav", row).onclick = () => {
-      if (stars.has(r.id)) stars.delete(r.id);
-      else stars.add(r.id);
-      updateStars();
-      save("stars", [...stars]);
-    };
-    one("button.moresec", row).onclick = (b) => {
-      extension.hidden = !extension.hidden;
-      b.currentTarget.textContent = "拓展与考法 " + (extension.hidden ? "＋" : "−");
-      b.currentTarget.setAttribute("aria-expanded", String(!extension.hidden));
-    };
     tog.onclick = () => {
       row.classList.toggle("show");
       const opened = row.classList.contains("show");
@@ -355,15 +327,6 @@ function startReader27(data, source) {
   $("tail").textContent = isFull
     ? "收录时段　2012 年 12 月至 2026 年 2 月"
     : "提要按原刊顺序编排。原话请以《求是》刊页为准。";
-  function updateStars() {
-    $("nf").textContent = stars.size;
-    rows.forEach((row, i) => {
-      const b = one(".fav", row),
-        added = stars.has(i + 1);
-      pressed(b, added);
-      b.textContent = added ? "✓ 已加入待复习" : "＋ 待复习";
-    });
-  }
   function focusNote(row, k, move = false) {
     const r = M[+row.dataset.ix - 1];
     row.dataset.focus = k;
@@ -414,7 +377,6 @@ function startReader27(data, source) {
         e(r.cue) +
         "</p>" +
         r.items.map((x, k) => comment(r, k)).join("") +
-        bridge(r) +
         '<div class="miniNav">对照 ' +
         r.also.map((n) => jumpLink(n)).join("") +
         "</div>",
@@ -525,7 +487,6 @@ function startReader27(data, source) {
     });
     rows.forEach((row) => focusNote(row, +row.dataset.focus));
     count();
-    updateStars();
     setOptions();
     ink.afterRender();
     pins.update();
@@ -672,13 +633,13 @@ function startReader27(data, source) {
     count();
   });
   if (window.ResizeObserver) new ResizeObserver(resize).observe(bar);
-  function toc(favs = false) {
+  function toc() {
     openPop(
-      favs ? "待复习 · " + stars.size + " 则" : "目录与搜索",
+      "目录与搜索",
       '<input type="search" placeholder="输入则数、考点或正文关键词" aria-label="搜索各则">' +
-        '<div class="miniNav"><button class="compact" id="allidx">全部 27 则</button><button class="compact" id="favidx">待复习</button><button class="compact" id="examidx">国考第 1 题关联</button><button class="compact" id="commonidx">易混搭配</button></div><div class="contents"></div>',
+        '<div class="miniNav"><button class="compact" id="allidx">全部 27 则</button><button class="compact" id="examidx">国考第 1 题关联</button><button class="compact" id="commonidx">易混搭配</button></div><div class="contents"></div>',
     );
-    let subset = favs ? "fav" : "all";
+    let subset = "all";
     const input = one("input", panel),
       list = one(".contents", panel);
     function filter() {
@@ -686,7 +647,6 @@ function startReader27(data, source) {
       list.innerHTML =
         M.map((r, i) => {
           if (
-            (subset === "fav" && !stars.has(r.id)) ||
             (subset === "exam" && ![20, 23, 25, 26].includes(r.id)) ||
             (subset === "common" &&
               ![2, 3, 6, 7, 8, 9, 11, 15, 16, 19, 20, 21, 23, 24, 25, 26, 27].includes(r.id))
@@ -697,7 +657,6 @@ function startReader27(data, source) {
             heading(r) +
             r.title +
             r.cue +
-            r.extra +
             sourceText[i] +
             r.items.map((v) => v.short + v.good + v.why + v.title + v.tip).join(" ")
           )
@@ -709,7 +668,6 @@ function startReader27(data, source) {
             r.id +
             '"><b>' +
             num(r.id) +
-            (stars.has(r.id) ? " ✓" : "") +
             "</b>" +
             e(r.title) +
             "<small>" +
@@ -724,11 +682,7 @@ function startReader27(data, source) {
             "</small></button>"
           );
         }).join("") ||
-        '<p class="subdued">' +
-          (subset === "fav" && !stars.size
-            ? "点一则下方的“＋ 待复习”可收下整则。只想记一句话或一个考点时，请用“☆ 标星”。"
-            : "没有匹配结果。可试试“党性”或“高质量发展”。") +
-          "</p>";
+        '<p class="subdued">没有匹配结果。可试试“党性”或“高质量发展”。</p>';
       all(".miniNav button", panel).forEach((b) => {
         let on = b.id === subset + "idx";
         pressed(b, on);
@@ -748,8 +702,7 @@ function startReader27(data, source) {
     filter();
     if (!small.matches) input.focus();
   }
-  $("toc").onclick = () => toc();
-  $("stars").onclick = () => toc(true);
+  $("toc").onclick = toc;
   const total = () => picks.filter((k) => Number.isInteger(k)).length,
     right = () => Q.filter((q, i) => q[3] === picks[i]).length;
   function practiceCount() {
@@ -930,7 +883,7 @@ function startReader27(data, source) {
     };
   $("status").textContent =
     source.via +
-    (writable ? "　·　星标、标色、待复习和联练进度保存在本机浏览器" : "　·　本次记录仅在本页有效");
+    (writable ? "　·　星标、标色和联练进度保存在本机浏览器" : "　·　本次记录仅在本页有效");
   $("loading").remove();
   book.hidden = false;
   document.title = "树立和践行正确政绩观 · " + (isFull ? "27 则原文精读" : "27 则背诵与自测");
