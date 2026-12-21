@@ -70,7 +70,7 @@ test("80 句判断逐条对齐原文，核查选非题和材料没有体现的�
     assert.equal(l.traps.map((line) => line.replaceAll("*", "")).join("\n"), q.trap);
   }
 });
-test("红蓝标注、75 条背诵、40 条陷阱、拓展和每题两道广西自拟题", () => {
+test("红蓝标注、83 条背诵、40 条陷阱、拓展和每题两道广西自拟题", () => {
   let cards = 0;
   for (const l of lessons.values()) {
     cards += l.cards.length;
@@ -96,10 +96,10 @@ test("红蓝标注、75 条背诵、40 条陷阱、拓展和每题两道广西�
       assert.doesNotMatch(url.search, /token|session|signature|auth/i);
     }
   }
-  assert.equal(cards, 75);
+  assert.equal(cards, 83);
   assert.doesNotMatch(JSON.stringify(pack), /粉笔上次|你选了|你用 |你当时|用时|答错了|耗时/);
 });
-test("第 11、12 题的易混搭配可逐条遮词，辨析和拓展均保留", () => {
+test("第 11、12、16 题的易混搭配可逐条遮词，辨析和拓展均保留", () => {
   const pairs = [
     [11, "赋能产业创新", "应用导向"],
     [11, "基础前沿科研项目", "创新导向"],
@@ -109,6 +109,11 @@ test("第 11、12 题的易混搭配可逐条遮词，辨析和拓展均保留",
     [12, "和平外交政策", "独立自主"],
     [12, "经济全球化", "普惠包容"],
     [12, "世界多极化", "平等有序"],
+    [16, "用什么检验认识", "实践"],
+    [16, "真理的绝对性寓于", "相对性"],
+    [16, "矛盾的普遍性寓于", "特殊性"],
+    [16, "共性寓于", "个性"],
+    [16, "文化的世界性存在于", "民族性"],
   ];
   for (const [number, clue, answer] of pairs) {
     const l = lessons.get(items[number - 1].id);
