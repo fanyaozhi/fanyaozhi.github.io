@@ -358,6 +358,15 @@
       <div class="row">${button("p-open", "逐题精读", "btn soft")}
       ${button("p-start", "整套计分练习", "btn primary")}</div>
     </section>` : ""}
+    <section class="card pol-entry pol-reader-entry">
+      <div><h2>政治理论 · 原文精读</h2>
+        <small>《树立和践行正确政绩观》全 27 则</small>
+        <small>红蓝旁批 · 自选标色 · 遮词自测</small></div>
+      <div class="row">
+        <a href="./zhengji/?mode=quiz" class="btn soft">遮词自测</a>
+        <a href="./zhengji/" class="btn primary">进入精读</a>
+      </div>
+    </section>
     <div class="home-grid">
       <section class="card panel subjects">
         <header class="row spread"><h2>按科目练习</h2>${button("library", "全部题库" + icon("right", 15), "quiet")}</header>

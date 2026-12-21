@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#17594f" />
+    <title>树立和践行正确政绩观 · 政治理论原文精读</title>
+    <link rel="icon" href="../book.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./reader.css?v=1" />
+    <script defer src="./source.js?v=1"></script>
+    <script defer src="./markers.js?v=1"></script>
+    <script defer src="./reader.js?v=1"></script>
+  </head>
+  <body>
+    <div class="loading" id="loading">
+      <a href="../#xingce">‹ 行测</a>
+      <h1>树立和践行正确政绩观</h1>
+      <p role="status">正在载入 27 则原文和旁批…</p>
+      <noscript>请启用 JavaScript 阅读原文与旁批。</noscript>
+    </div>
+    <div class="book" data-mode="mark" hidden>
+      <div class="bar">
+        <div class="wrap topline">
+          <a class="back" href="../#xingce" aria-label="返回行测">‹ 行测</a>
+          <nav aria-label="阅读模式">
+            <button data-mode="plain">纯原文</button
+            ><button data-mode="mark"><span class="long">重点</span>旁批</button
+            ><button data-mode="quiz">遮词自测</button>
+          </nav>
+          <div class="top-actions">
+            <button class="extra" id="ink" aria-label="自行标色" aria-pressed="false">标色</button
+            ><button class="extra" id="practice">联练<span class="long"> · 13 题</span></button>
+          </div>
+        </div>
+        <div class="rail">
+          <div class="wrap rails">
+            <div class="turn">
+              <button id="prev" aria-label="上一则">‹</button>
+              <div class="chapterSelect">
+                <span id="whichBadge" aria-hidden="true"></span
+                ><select id="which" aria-label="跳转到指定则"></select>
+              </div>
+              <button id="next" aria-label="下一则">›</button>
+            </div>
+            <div class="railbuttons">
+              <button id="toc">目录<span class="long">与搜索</span></button
+              ><button class="extra" id="stars">待复习 <span id="nf">0</span></button
+              ><button class="long" id="fromTop">回到开头 ↑</button>
+            </div>
+          </div>
+        </div>
+        <section class="inkbar" hidden aria-label="个人标色工具">
+          <div class="wrap inkline">
+            <div class="swatches" aria-label="选择标注背景色" role="group"></div>
+            <label for="picker" class="custom" title="自选颜色"
+              ><input type="color" id="picker" value="#ffab67" aria-label="自选颜色"
+            /></label>
+            <button id="eraser" class="compact" aria-pressed="false">擦除</button>
+            <button id="undoInk" class="compact">撤销</button>
+            <button id="inkList" class="compact">标注 <span id="inkCount">0</span></button>
+          </div>
+          <div class="wrap inkline inkinfo">
+            <span aria-live="polite" id="inkInfo">点首字，再点末字。也可先选文字再点颜色。</span
+            ><button class="compact" id="cancelInk" hidden>取消选字</button>
+          </div>
+        </section>
+        <div class="quizbar">
+          <div class="wrap quizinner">
+            <div class="choices" role="group" aria-label="自测类型">
+              <button data-kind="0">背原句</button><button data-kind="1">背搭配</button
+              ><button data-kind="2">全部遮词</button>
+            </div>
+            <span id="count" aria-live="polite"></span><button id="reveal" class="extra"></button>
+          </div>
+        </div>
+        <div class="meter"><i></i></div>
+      </div>
+      <main class="wrap">
+        <div class="row">
+          <div>
+            <h1>树立和践行正确政绩观</h1>
+            <p class="byline" id="byline"></p>
+          </div>
+          <div class="tools">
+            <div class="legend"><span>点击红字看解析</span><span>蓝字为错误替换</span></div>
+            <div id="primary"></div>
+          </div>
+        </div>
+        <div class="offline" hidden>
+          <div>
+            <b>离线背诵提要</b>　暂未连上原文。下方为学习提要，可重试或导入原刊，原文标注会单独保留。<button
+              class="linkbtn"
+              id="retrySource"
+            >
+              重试
+            </button>
+          </div>
+          <button class="action" id="import">导入全文</button>
+        </div>
+        <div class="qhelp">先回想，再点空格揭晓。再点答案能重新遮住。“同”表示本则中同一答案。</div>
+        <div class="page" id="sheets"></div>
+        <section id="practiceEntry" class="exercise">
+          <div class="line">
+            <h2>跨则联练</h2>
+            <small>1 道回忆题 · 12 道自拟题</small>
+          </div>
+          <p>先用国考第 1 题核对四个判断，再练灌渠案例、广西时政和易混搭配。</p>
+          <div class="startline">
+            <button class="action" id="start">开始联练</button
+            ><button class="extra" id="to89">练第八、九则</button><span id="practiceCount"></span
+            ><a href="../#politics/1">回到国考第 1 题</a>
+          </div>
+        </section>
+        <div id="tail"></div>
+        <details class="sources">
+          <summary>出处、题例与标注说明</summary>
+          <p>
+            原刊为习近平《树立和践行正确政绩观》，载《求是》2026 年第 7
+            期。标题旁的考点、旁批、辨析和情境为备考整理。红字标记需要记住的用词，原文中被否定的做法要连同否定词一起读。蓝字只在错句和答错反馈中出现。
+          </p>
+          <p>
+            国考题采用粉笔网友回忆版，广西和海南题例来自公开回忆卷。选题按真题关联、固定搭配、范围与条件、容易混淆的概念安排，不表示命中概率。侧栏除注明回忆题原项外，均为自拟辨析。
+          </p>
+          <div id="sources"></div>
+        </details>
+        <div class="foot"><span id="status"></span><button class="extra" id="top2">回到开头 ↑</button></div>
+      </main>
+      <dialog id="modal">
+        <div class="modalhead">
+          <h2></h2>
+          <button class="close" aria-label="关闭">×</button>
+        </div>
+        <div class="panel"></div>
+      </dialog>
+    </div>
+  </body>
+</html>

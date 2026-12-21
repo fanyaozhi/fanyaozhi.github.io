@@ -26,6 +26,26 @@
   display: block;
   margin-top: 5px;
 }
+.pol-reader-entry .btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  text-decoration: none;
+}
+.pol-backread > a {
+  color: var(--blue);
+  font-weight: 600;
+  text-decoration: none;
+}
+.pol-backread .pol-links {
+  gap: 0 14px;
+  margin-top: 5px;
+}
+.pol-backread .pol-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+}
 .pol-view {
   max-width: 890px;
   margin: 0 auto;

@@ -168,6 +168,15 @@ const Politics = (() => {
         ${s.pick ? `<span>本次试答 ${s.pick} · ${s.pick === q.answer ? "答对了" : "答错了"}</span>` : ""}
         ${prior ? `<small>上次计分练习选 ${esc(prior)}</small>` : ""}</div>`;
       return `${result}<p class="pol-guide">${esc(q.analysis)}</p>
+        ${l.number === 1 ? `<div class="pol-callout pol-backread">
+          <a href="./zhengji/">《树立和践行正确政绩观》原文精读 · 全 27 则</a>
+          <div class="pol-links">
+            <a href="./zhengji/#p25">题干 · 第25则</a>
+            <a href="./zhengji/#p23">② 第23则</a>
+            <a href="./zhengji/#p20">③ 第20则</a>
+            <a href="./zhengji/#p26">④ 第26则</a>
+          </div>
+        </div>` : ""}
         ${hint ? `<p class="pol-cue">选项 ${esc(pick)}　${esc(hint)}${l.mode === "count" ? "只凭项数无法确定哪句判错，可到“判断练习”逐句核对。" : ""}</p>` : ""}
         ${l.mode === "negative" ? '<p class="pol-cue">下方对错标记针对句子本身，本题应选标有 ❌ 的一项。</p>' : ""}
         <div class="pol-row"><h3>逐项订正</h3><small><b class="pol-blue">蓝字 · 陷阱</b>　<b class="pol-red">红字 · 必背</b></small></div>
