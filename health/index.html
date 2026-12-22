@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#17594f" />
+    <title>加快建设健康中国 · 政治理论原文精读</title>
+    <link rel="icon" href="../book.svg" />
+    <link rel="stylesheet" href="../zhengji/reader.css?v=3" />
+    <link rel="stylesheet" href="../emergency/reader.css?v=1" />
+    <link rel="stylesheet" href="./reader.css?v=1" />
+    <link rel="preload" as="fetch" href="./study.json?v=1" crossorigin="anonymous" />
+    <script defer src="../emergency/highlights.js?v=1"></script>
+    <script defer src="../emergency/markers.js?v=2"></script>
+    <script defer src="../emergency/study.js?v=2"></script>
+    <script defer src="./reader.js?v=1"></script>
+    <script defer src="./source.js?v=1"></script>
+  </head>
+  <body>
+    <section id="quick" aria-label="七个核心考点" hidden>
+      <div class="speed-top">
+        <div class="speed-header">
+          <a class="return-home" href="../#xingce">‹ 行测</a>
+          <h1>加快建设健康中国</h1>
+          <button id="readAll">原文精读 <span aria-hidden="true">›</span></button>
+        </div>
+        <div class="speed-actions">
+          <div class="speed-tabs" role="group" aria-label="核心复习方式">
+            <button id="readTen" aria-pressed="true">核心 7 条</button>
+            <button id="testTen" aria-pressed="false">遮词自测</button>
+          </div>
+          <span id="tenCount" aria-live="polite" hidden></span>
+          <button id="tenToggle">展开辨析</button>
+        </div>
+      </div>
+      <div class="speed-content">
+        <div id="tenList"></div>
+        <div class="speed-links">
+          <button data-read="exams">真题对照 ›</button>
+          <button data-read="references">原文与出处 ›</button>
+          <button data-read="stars">我的星标 ›</button>
+          <button data-read="practice">联练 10 题 ›</button>
+        </div>
+      </div>
+    </section>
+    <div class="loading" id="loading">
+      <a href="../#xingce">‹ 行测</a>
+      <h1>加快建设健康中国</h1>
+      <p role="status">正在逐段核对原文，暂时无法读取时先显示背诵提要…</p>
+      <noscript>请启用 JavaScript 阅读原文与旁批。</noscript>
+    </div>
+    <div class="book" data-unit="段" data-mode="mark" hidden>
+      <div class="bar">
+        <div class="wrap topline">
+          <span class="desk-title">加快建设健康中国</span>
+          <nav aria-label="阅读模式">
+            <button data-mode="plain">通读</button>
+            <button data-mode="mark" aria-label="原文精读">精读</button>
+            <button data-mode="quiz">遮词自测</button>
+          </nav>
+          <div class="more-tools">
+            <button id="more" aria-expanded="false" aria-controls="morePanel">更多<span aria-hidden="true"></span></button>
+            <button id="doneTool" class="action">完成</button>
+            <section id="morePanel" aria-label="更多阅读工具" hidden>
+              <div class="turn">
+                <button id="prev" aria-label="上一段">‹</button>
+                <div class="chapterSelect">
+                  <span id="whichBadge" aria-hidden="true"><span id="chapterName"></span><span id="chapterIndex"></span> ⌄</span>
+                  <select id="which" aria-label="跳转到指定段"></select>
+                </div>
+                <button id="next" aria-label="下一段">›</button>
+              </div>
+              <div class="tool-grid">
+                <button id="toc">目录与搜索</button>
+                <button id="returnTen">核心 7 条</button>
+                <button id="ink" aria-label="自行标色" aria-pressed="false">标色</button>
+                <button id="pinTool" aria-label="标星" aria-pressed="false">☆ 标星</button>
+                <button id="practice">联练 · 10 题</button>
+                <button id="onlyStars" aria-controls="pinned" aria-pressed="false">我的星标 <span id="pinCount">0</span></button>
+              </div>
+              <div class="tool-links">
+                <a href="../#xingce">‹ 返回行测</a>
+                <button id="fromTop">回到开头 ↑</button>
+              </div>
+            </section>
+          </div>
+        </div>
+        <div id="pinControls" hidden>
+          <div class="wrap pin-line">
+            <span id="pinHint" role="status"></span>
+            <button class="compact" id="confirmPin" hidden>标星选中内容</button>
+            <button class="compact" id="cancelPin" hidden>取消</button>
+          </div>
+        </div>
+        <section class="inkbar" hidden aria-label="个人标色工具">
+          <div class="wrap inkline">
+            <div class="swatches" aria-label="选择标注背景色" role="group"></div>
+            <label for="picker" class="custom" title="自选颜色"
+              ><input type="color" id="picker" value="#ffab67" aria-label="自选颜色"
+            /></label>
+            <button id="eraser" class="compact" aria-pressed="false">擦除</button>
+            <button id="undoInk" class="compact">撤销</button>
+            <button id="inkList" class="compact">标注 <span id="inkCount">0</span></button>
+          </div>
+          <div class="wrap inkline inkinfo">
+            <span aria-live="polite" id="inkInfo">点首字，再点末字。也可先选文字再点颜色。</span
+            ><button class="compact" id="cancelInk" hidden>取消选字</button>
+          </div>
+        </section>
+        <div class="quizbar">
+          <div class="wrap quizinner">
+            <div class="choices" role="group" aria-label="自测类型">
+              <button data-kind="3"><span class="long">背</span>核心</button>
+              <button data-kind="0" hidden><span class="long">背</span>要点</button>
+              <button data-kind="1"><span class="long">背</span>搭配</button>
+              <button data-kind="2">全部<span class="long">遮词</span></button>
+            </div>
+            <span id="count" aria-live="polite"></span><button id="reveal" class="extra"></button>
+          </div>
+        </div>
+        <div class="meter"><i></i></div>
+      </div>
+      <main class="wrap">
+        <div class="row">
+          <div>
+            <h1 id="cover-title">加快建设健康中国</h1>
+            <p class="byline" id="byline"></p>
+          </div>
+          <div class="tools">
+            <div class="legend"><span>点红字看辨析</span><span>蓝字为易错替换</span></div>
+            <div class="browse"><button class="linkbtn" id="library">原文文件 ↗</button><button class="linkbtn" id="crosswalk">真题对照 ›</button></div>
+          </div>
+        </div>
+        <div class="offline" hidden>
+          <div>
+            <b>离线背诵提要</b>　<a href="https://www.mee.gov.cn/ywdt/szyw/202607/t20260731_1163280.shtml" target="_blank" rel="noopener">查看官方原文</a>　<button
+              class="linkbtn"
+              id="retrySource"
+            >
+              重试
+            </button>
+          </div>
+          <button class="action" id="import">导入全文</button>
+        </div>
+        <div class="paper-nav">
+        <div class="entryArrows">
+          <button id="openRecall" class="linkbtn">只看核心 7 条</button>
+        </div>
+        <p class="readHint" id="primary"></p>
+        </div>
+        <div class="qhelp">“核心”保留题干提示，点空格看答案。“同”表示本段中同一答案。</div>
+        <div id="reading">
+          <div class="page" id="sheets"></div>
+        </div>
+        <section id="practiceEntry" class="exercise">
+          <div class="line">
+            <h2>考点联练</h2>
+            <small>1 道回忆题 · 9 道自拟题</small>
+          </div>
+          <p>先做国考第 7 题，再练方针、主体、任务归属与“三医”搭配。</p>
+          <div class="startline">
+            <button class="action" id="start">开始联练</button
+            ><span id="practiceCount"></span
+            ><a href="../#politics/7">国考第 7 题逐项精读</a>
+          </div>
+        </section>
+        <div id="tail"></div>
+        <details class="sources">
+          <summary>出处、题例与标注说明</summary>
+          <p>习近平《加快建设健康中国》，《求是》2026 年第 15 期。按发表稿保留 5 个自然段及篇末原注，略去配图、图注。各段小标题与题例供复习时定位。</p>
+          <p>原文从官网读取并按段核对。暂时无法读取时会明确标示“提要”。个人标色、自选星标分别按原文与提要保存，考点星标共用。所有记录只保存在当前设备。</p>
+          <p>国考行政执法卷第 7 题采用错题本已收录的粉笔网友回忆版。四川和天津题号按所附公开回忆卷。全国卫生与健康大会报道及《论述摘编》仅用于核对相应选项。</p>
+          <div id="sources"></div>
+        </details>
+        <div class="foot"><span id="status"></span><button class="extra" id="top2">回到开头 ↑</button></div>
+      </main>
+      <div id="coreBar" role="group" aria-label="连续复习核心考点">
+        <div class="core-turn">
+          <button id="prevPoint"><span aria-hidden="true">‹</span> 上一重点</button>
+          <button id="coreIndex" title="返回核心 7 条" aria-label="返回核心 7 条">
+            <span id="pointProgress" aria-live="polite" aria-atomic="true">核心 7 条</span>
+          </button>
+          <button id="nextPoint">下一重点 <span aria-hidden="true">›</span></button>
+        </div>
+      </div>
+      <section id="pinned" aria-label="只看星标重点" hidden>
+        <header>
+          <div class="pin-top wrap">
+            <button id="closePins" class="back">‹ 全部精读</button>
+            <h2>★ 星标重点 <span id="pinTotal"></span></h2>
+            <button class="extra" id="testPins" aria-pressed="false">遮词自测</button>
+          </div>
+          <div class="wrap pin-tools" hidden>
+            <span id="pinProgress" aria-live="polite"></span>
+            <button class="compact" id="revealPins">揭晓全部</button>
+          </div>
+        </header>
+        <p class="wrap subdued" id="pinOffline" hidden>
+          当前主文显示为提要。原文的自选星标保留在原文版本中。
+        </p>
+        <div id="pinCards" class="wrap"></div>
+      </section>
+      <div id="pinNotice" hidden><span role="status"></span><button>撤销</button></div>
+      <dialog id="modal">
+        <div class="modalhead">
+          <h2></h2>
+          <button class="close" aria-label="关闭">×</button>
+        </div>
+        <div class="panel"></div>
+      </dialog>
+    </div>
+</body>
+</html>

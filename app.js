@@ -381,6 +381,17 @@
           <a href="./emergency/#read" class="btn primary">进入精读</a>
         </div>
       </div>
+      <div class="pol-book" role="group" aria-labelledby="health-title">
+        <div>
+          <h3 id="health-title">《加快建设健康中国》</h3>
+          <small>全 5 段 · 7 组核心考点 · 10 道联练题</small>
+        </div>
+        <div class="row">
+          <a href="./health/" class="btn soft">核心速背</a>
+          <a href="./health/#quiz" class="btn soft">遮词自测</a>
+          <a href="./health/#read" class="btn primary">进入精读</a>
+        </div>
+      </div>
     </section>
     <div class="home-grid">
       <section class="card panel subjects">

@@ -177,9 +177,18 @@ const Politics = (() => {
             <a href="./zhengji/#p26">④ 第26则</a>
           </div>
         </div>` : ""}
+        ${l.number === 7 ? `<div class="pol-callout pol-backread">
+          <a href="./health/">《加快建设健康中国》核心速背</a>
+          <div class="pol-links pol-option-links">
+            <a href="./health/#point4">A 资源分配</a>
+            <a href="./health/#point3">B 工作方针</a>
+            <a href="./health/#point2">C 主导责任</a>
+            <a href="./health/#point5">D 公共卫生体系</a>
+          </div>
+        </div>` : ""}
         ${l.number === 10 ? `<div class="pol-callout pol-backread">
           <a href="./emergency/">《防灾减灾救灾与应急管理》核心速背</a>
-          <div class="pol-links pol-emergency-links">
+          <div class="pol-links pol-option-links">
             <a href="./emergency/#point5">A 损失与风险</a>
             <a href="./emergency/#point10">B 环境应急</a>
             <a href="./emergency/#point6">C 资源下沉</a>

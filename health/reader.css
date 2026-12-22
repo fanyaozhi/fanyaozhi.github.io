@@ -1,0 +1,88 @@
+/* 主文通读时还原为五个自然段。只有精读模式显示段标题和考点框。 */
+.book main.wrap {max-width:878px}
+.book .spread article {padding:22px clamp(22px,3vw,40px)}
+.book .imprint {padding-bottom:20px;line-height:1.8}
+.book .imprint strong {font:700 clamp(23px,3.6vw,30px)/1.65 var(--serif)}
+.book .spread .origin {text-align:left;border-top:1px solid #dce5dc;padding-top:13px;margin-top:22px;font-size:14px;line-height:1.8}
+.book[data-mode='plain'] .spread:not(.memo) .line,
+.book[data-mode='plain'] .entryArrows, .book[data-mode='plain'] .row .byline {display:none}
+.book[data-mode='plain'] .spread:not(.memo) {border:0}
+.book[data-mode='plain'] .spread:not(.memo) article {padding-block:0}
+.book[data-mode='plain'] .spread:not(.memo) .original-paragraph {margin:0 0 13px;text-indent:2em}
+.book[data-mode='plain'] .spread:not(.memo):first-child .imprint {padding:23px 0 16px}
+.book[data-mode='plain'] .spread:not(.memo):last-of-type .origin {margin-bottom:24px}
+.book[data-mode='mark'] .original-paragraph > .passage {color:#65716d}
+.book[data-mode='mark'] .spread:not(.memo) .study-unit .passage {color:#283833}
+.book[data-mode='mark'] .spread:not(.memo) .original-paragraph:first-child {margin-top:0}
+.book[data-mode='mark'] .spread:not(.memo) .study-unit .passage {text-wrap:pretty}
+.book .inline-note .rewrite i {white-space:nowrap}
+.book .spread .line .topic {max-width:100%}
+#quick .fact-cue {color:#293f39}
+#quick .fact-pair {grid-template-columns:minmax(0,36%) 17px minmax(0,1fr)}
+#quick .fact-answer {text-wrap:pretty}
+#quick .speed-links {gap:8px 20px;flex-wrap:wrap}
+#quick .speed-links button {padding:6px 0}
+#quick .fact-extra p:first-child {font-size:15px}
+.book .offline {gap:10px}
+.book .foot {padding-bottom:10px}
+.book .study-unit .point-toggle {line-height:1.5}
+.book .inline-note .bad p b {font-weight:500}
+.book .original-paragraph .term.partial {white-space:normal}
+@media(max-width:680px){
+  #quick .speed-links {gap:2px 14px}
+  #quick .speed-links button {font-size:13px}
+  #quick .fact-answer {line-height:1.65}
+  #quick .fact-cue {line-height:1.6}
+  #quick .fact-extra p:first-child {font-size:14px}
+  #quick .fact-pair {row-gap:3px}
+  .book .spread article {padding:14px 16px}
+  .book .spread .origin {font-size:13px}
+  .book .imprint {padding-block:2px 11px}
+  .book .spread .inline-note .rewrite p {line-height:1.65}
+  .book .spread .line .topic {max-width:none}
+  .book[data-mode=mark] .study-unit {padding-block:8px}
+}
+@media(max-width:370px){
+ #quick .speed-links {gap:5px 9px}
+ #quick .speed-links button {font-size:11.5px}
+ #quick .fact-answer {font-size:16px}
+ .book .spread article {padding:14px 11px}
+ .book .spread .inline-note .rewrite p {font-size:14px}
+}
+/* 正文只留一处题名与署名，通读不显示学习面板。 */
+.book[data-source=source] #cover-title {display:none}
+.book[data-source=source] .row .byline {margin:0;letter-spacing:0;color:#476058}
+.book[data-source=source] .row {align-items:center;gap:8px}
+.book[data-source=source] .row .tools {display:flex;flex-direction:row;align-items:center;gap:10px 18px}
+.book[data-mode=plain][data-source=source] .row,
+.book[data-mode=plain] .paper-nav {display:none}
+.book .paper-nav {display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-bottom:11px;gap:6px 12px}
+.book .paper-nav .entryArrows,.book .paper-nav .readHint {margin:0;padding:0}
+.book .paper-nav .readHint a {white-space:nowrap}
+.book[data-mode=mark] .study-unit .semantic {white-space:nowrap}
+.book[data-mode=mark] .study-unit[data-point="5"] .passage .essential {display:inline-block;max-width:100%}
+.book[data-mode=mark] .study-unit[data-point="5"] .passage .essential .word-group {white-space:nowrap}
+.book[data-mode=mark] .study-unit[data-point="3"] .passage {text-wrap:wrap}
+.book[data-mode=mark] .study-unit[data-point="3"] [data-task="0"] {white-space:nowrap}
+.book main.wrap {padding-top:15px}
+#quick .speed-row[data-topic="1:0"] .fact-answer {text-wrap:balance}
+@media(max-width:760px){
+  .book[data-source=source] .row .tools {margin:7px 0 3px;justify-content:space-between;gap:6px}
+  .book .paper-nav .readHint {font-size:12px}
+  .book .row {margin-bottom:9px}
+  .book main.wrap {padding-top:13px}
+  .book[data-mode=mark] [data-point="5"] .passage .essential {vertical-align:baseline}
+}
+@media(max-width:365px){
+  .book .paper-nav .readHint {font-size:11.5px}
+  .book .paper-nav {column-gap:4px}
+  #quick .speed-row[data-topic="3:1"] .fact-answer {font-size:15px}
+  #quick .fact-answer {padding-left:19px;text-indent:-19px}
+  #quick .fact-answer .fact-gap {text-indent:0}
+  .book[data-mode=mark] .study-unit[data-point="5"] .passage .essential {display:inline}
+}
+@media(max-height:700px) and (max-width:480px) {
+  .book[data-mode=mark] .study-unit.examining .passage {font-size:17px;line-height:1.62}
+  .book[data-mode=mark] .study-unit.examining aside.inline-note {margin-top:6px}
+  .book .spread .inline-note .rewrite p {font-size:14px;line-height:1.55}
+}

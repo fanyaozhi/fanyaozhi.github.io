@@ -37,8 +37,7 @@ function studyDetails(item, refs, escape) {
 
 // 只在原文已有的标点处分开。每个考点占一行或一组连续语句，通读时恢复原段。
 // 保存的个人标记按正文的 UTF-16 坐标计算，旁批和工具按钮必须在 .passage 之外。
-function studyParts(r, part, text) {
-  if (!r.text) return [{from:0,to:text.length,k:r.items[part].words.length?part:null}];
+function automaticSlices(r, part, text) {
   const slices=[];
   const spans=r.spans.filter(s=>s[0]===part);
   for (const k of new Set(spans.map(s=>s[3]))) {
@@ -54,6 +53,12 @@ function studyParts(r, part, text) {
     if(r.id===5 && text[last]==='，')to=last+1;
     slices.push({from,to,k});
   }
+  return slices;
+}
+function studyParts(r, part, text) {
+  if (!r.text) return [{from:0,to:text.length,k:r.items[part]?.words.length?part:null}];
+  // 有整段标注坐标时沿用原稿的句组边界，空数组代表纯正文。
+  const slices = r.groups ? r.groups.map(([from,to,k])=>({from,to,k})) : automaticSlices(r,part,text);
   const out=[];
   let prev=0;
   for (const s of slices) {
@@ -66,7 +71,7 @@ function studyParts(r, part, text) {
   return out;
 }
 
-// 题号、前后顺序均取自首页十条，和原文节号相互独立。
+// 考点顺序与首页一致，和原文分段相互独立。
 function studyNavigator(cards, book, bar, pins) {
   const $=id=>document.getElementById(id);
   const track=$('coreBar'), progress=$('pointProgress');
@@ -193,8 +198,8 @@ function linkedPoint(data) {
   return match ? data.core.recall[Number(match[1])-1] : null;
 }
 
-// 首页独立于官网请求。十条直接从同一份考点和速背词表生成。
-function initPocket(data) {
+// 速背先显示，原文由官网异步加载。
+function initPocket(data, headings={0:'预防与设防',2:'三个转变',5:'力量与分工',8:'两组固定搭配'}) {
   const byId = id => document.getElementById(id);
   const quick = byId('quick'), loading = byId('loading'), list = byId('tenList');
   const read = byId('readTen'), test = byId('testTen'), toggle = byId('tenToggle'), count = byId('tenCount');
@@ -202,13 +207,13 @@ function initPocket(data) {
   const direct = () => location.hash==="#read" || linkedPoint(data) || location.hash==="#starred" || data.meta.some(r=>location.hash==="#p"+r.id) ||
     (location.hash !== '#core' && new URLSearchParams(location.search).get('mode')==='quiz');
   let testing = false, quickY = 0, openReader, waiting, group;
-  const headings = {0:'预防与设防',2:'三个转变',5:'力量与分工',8:'两组固定搭配'};
+  const unit=document.querySelector('.book').dataset.unit || '节';
   const rows = data.core.recall.map(([n,k,subject,answer],index)=>{
     const item = data.meta[n-1].items[k];
     if(headings[index]) {
       group = document.createElement('section');
       group.className='speed-group';
-      group.innerHTML='<h2>'+headings[index]+'</h2>';
+      group.innerHTML='<h2>'+escape(headings[index])+'</h2>';
       list.append(group);
     }
     const row=document.createElement('div');
@@ -223,7 +228,7 @@ function initPocket(data) {
       '<p class="fact-trap"><b>易错</b> '+escape(item.trap)+'</p>'+
       '<p>'+escape(item.brief)+'</p>'+
       studyDetails(item, data.refs, escape)+
-      '<div class="fact-links"><button data-read="'+n+'" data-point="'+k+'">回读第 '+n+' 节 ›</button>'+
+      '<div class="fact-links"><button data-read="'+n+'" data-point="'+k+'">回读第 '+n+' '+escape(unit)+' ›</button>'+
       '<button class="pointPin" data-point-pin="'+n+':'+k+'" hidden>☆ 标星</button></div></div>';
     group.append(row);
     const btn=row.querySelector('.fact'), info=row.querySelector('.fact-extra');

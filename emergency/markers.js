@@ -62,6 +62,7 @@ const Markers = (() => {
   }) {
     const $ = (s) => document.getElementById(s),
       book = document.querySelector(".book"),
+      unit = book.dataset.unit || "节",
       toolbar = document.querySelector(".inkbar");
     const palette = [
       ["黄", "#ffdc38"],
@@ -368,7 +369,7 @@ const Markers = (() => {
           cancel();
           anchor = { node: char, at, end, i };
           char.classList.add("beginMark");
-          hint("已选“" + char.textContent + "”，再点同一节的末字。");
+          hint("已选“" + char.textContent + "”，再点同一" + unit + "的末字。");
         } else apply(i, Math.min(anchor.at, at), Math.max(anchor.end, end), selectedColor);
       },
       true,
@@ -385,7 +386,7 @@ const Markers = (() => {
             '"><span style="background:' +
             c +
             '75">' +
-            ("第 " + (i + 1) + " 节") +
+            ("第 " + (i + 1) + " " + e(unit)) +
             "</span> " +
             e(sourceText[i].slice(a, b)) +
             "</button>",
