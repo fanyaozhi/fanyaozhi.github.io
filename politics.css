@@ -32,6 +32,36 @@
   align-items: center;
   text-decoration: none;
 }
+.pol-reader-entry {
+  display: block;
+}
+.pol-book {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+}
+.pol-book + .pol-book {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+}
+.pol-book h3 {
+  font-size: 16px;
+  margin-left: -0.45em;
+  line-height: 1.5;
+}
+.pol-book .row {
+  gap: 8px;
+}
+.pol-book .btn {
+  padding-inline: 17px;
+}
+.pol-book .btn:focus-visible, .pol-book .btn:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .pol-backread > a {
   color: var(--blue);
   font-weight: 600;
@@ -518,6 +548,16 @@
     padding: 0 13px;
     flex: 1 0 auto;
   }
+  .pol-reader-entry .pol-book .row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .pol-book .btn {
+    padding-inline: 2px;
+    font-size: 14px;
+  }
   .pol-jump select {
     width: 100%;
   }
@@ -534,6 +574,10 @@
     padding: 0 13px;
     height: 38px;
     font-size: 14px;
+  }
+  .pol-backread .pol-emergency-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .pol-jump {
     gap: 6px;

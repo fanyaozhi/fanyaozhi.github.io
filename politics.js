@@ -177,6 +177,15 @@ const Politics = (() => {
             <a href="./zhengji/#p26">④ 第26则</a>
           </div>
         </div>` : ""}
+        ${l.number === 10 ? `<div class="pol-callout pol-backread">
+          <a href="./emergency/">《防灾减灾救灾与应急管理》核心速背</a>
+          <div class="pol-links pol-emergency-links">
+            <a href="./emergency/#point5">A 损失与风险</a>
+            <a href="./emergency/#point10">B 环境应急</a>
+            <a href="./emergency/#point6">C 资源下沉</a>
+            <a href="./emergency/#point2">D 设防对象</a>
+          </div>
+        </div>` : ""}
         ${hint ? `<p class="pol-cue">选项 ${esc(pick)}　${esc(hint)}${l.mode === "count" ? "只凭项数无法确定哪句判错，可到“判断练习”逐句核对。" : ""}</p>` : ""}
         ${l.mode === "negative" ? '<p class="pol-cue">下方对错标记针对句子本身，本题应选标有 ❌ 的一项。</p>' : ""}
         <div class="pol-row"><h3>逐项订正</h3><small><b class="pol-blue">蓝字 · 陷阱</b>　<b class="pol-red">红字 · 必背</b></small></div>

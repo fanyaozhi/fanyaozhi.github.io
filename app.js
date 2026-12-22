@@ -358,13 +358,28 @@
       <div class="row">${button("p-open", "逐题精读", "btn soft")}
       ${button("p-start", "整套计分练习", "btn primary")}</div>
     </section>` : ""}
-    <section class="card pol-entry pol-reader-entry">
-      <div><h2>政治理论 · 原文精读</h2>
-        <small>《树立和践行正确政绩观》全 27 则</small>
-        <small>红蓝旁批 · 自选标色 · 遮词自测</small></div>
-      <div class="row">
-        <a href="./zhengji/?mode=quiz" class="btn soft">遮词自测</a>
-        <a href="./zhengji/" class="btn primary">进入精读</a>
+    <section class="card pol-entry pol-reader-entry" aria-labelledby="political-reading">
+      <h2 id="political-reading">政治理论 · 原文精读</h2>
+      <div class="pol-book" role="group" aria-labelledby="zhengji-title">
+        <div>
+          <h3 id="zhengji-title">《树立和践行正确政绩观》</h3>
+          <small>全 27 则 · 红蓝旁批 · 自选标色 · 遮词自测</small>
+        </div>
+        <div class="row">
+          <a href="./zhengji/?mode=quiz" class="btn soft">遮词自测</a>
+          <a href="./zhengji/" class="btn primary">进入精读</a>
+        </div>
+      </div>
+      <div class="pol-book" role="group" aria-labelledby="emergency-title">
+        <div>
+          <h3 id="emergency-title">《防灾减灾救灾与应急管理》</h3>
+          <small>全 18 节 · 10 条核心考点 · 10 道联练题</small>
+        </div>
+        <div class="row">
+          <a href="./emergency/" class="btn soft">核心速背</a>
+          <a href="./emergency/#quiz" class="btn soft">遮词自测</a>
+          <a href="./emergency/#read" class="btn primary">进入精读</a>
+        </div>
       </div>
     </section>
     <div class="home-grid">

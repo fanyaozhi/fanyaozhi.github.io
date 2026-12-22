@@ -1,0 +1,493 @@
+#chapterIndex{font-variant-numeric:tabular-nums}
+.browse{display:flex;flex-wrap:wrap;column-gap:12px;row-gap:3px}
+.book .browse .linkbtn{margin:0;font-size:14px;padding:3px 0}
+#sheets .spread .line .topic{display:inline;color:#294a43}
+#sheets .spread .line{flex-wrap:wrap}
+.book .spread.memo .passage{font:500 18px/1.65 "PingFang SC","Microsoft Yahei",sans-serif;white-space:pre-line;margin:10px 0;padding-bottom:11px;border-bottom:1px solid #e4e8e2}
+.book .memo .passage .term[data-task="1"]:not([data-open="false"]){font-size:15.5px;font-weight:550;line-height:1.74}
+.book .memo .passage .term[data-task="0"]:not([data-open="false"]){font-family:var(--serif);font-weight:600}
+.book .memo .passage .term[data-open="false"]{margin-block:4px;font-size:14px}
+.docline{font-size:14px;line-height:1.65;color:var(--muted);margin:12px 0 10px;display:flex;gap:4px 10px;flex-wrap:wrap}
+.docline a{font-size:13px}
+.book .imprint{font-size:14px;text-align:center;margin:7px auto 2px;letter-spacing:.06em;color:var(--muted)}
+.imprint strong{display:block;color:var(--ink);font:700 24px/1.55 var(--serif)}
+.readHint{margin:11px 1px 9px;color:var(--muted);font-size:14px;line-height:1.75}
+.partHead{padding:11px clamp(18px,2.75vw,36px);background:#f1f5ee;letter-spacing:.025em;border-top:1px solid var(--line);color:var(--jade);font-size:15px;font-weight:650}
+.refEntry{padding:13px 0;border-top:1px solid var(--line);margin:8px 0}
+.refEntry>a{font-size:16px;font-weight:650}
+.refEntry p{white-space:pre-line;margin-block:6px;line-height:1.75;font-size:15px}
+.book .entryArrows{display:flex;gap:12px;flex-wrap:wrap;padding:5px 0}
+.book .entryArrows .linkbtn{padding:1px 0}
+.book .memo .term em{white-space:normal!important}
+.book[data-mode="quiz"] .memo .passage .term[data-task="1"][data-open="false"]::before{content:"问 · "}
+.book[data-mode="quiz"] .memo .passage .term[data-task="0"][data-open="false"]::before{content:"答 · "}
+.book .recall .flash strong{line-height:1.65}
+.book article .origin:empty{display:none}
+.book .article-credit{color:var(--muted);font-size:14px;margin:12px 0 0}
+@media(max-width:760px){
+  h1{font-size:clamp(21px,6vw,27px);letter-spacing:0}
+  #sheets .spread .line .topic{font-size:16.5px;font-weight:650}
+  .book .browse .linkbtn,.docline,.readHint{font-size:13px}
+  .book .memo .passage .term[data-task="1"]:not([data-open="false"]){font-size:15px}
+  .book .spread.memo .passage{font-size:18px}
+  .book .imprint strong{font-size:22px}
+  .byline{font-size:12.5px;margin:7px 0}
+  .book .entryArrows{gap:4px 10px}
+  .book .entryArrows .linkbtn{font-size:12px}
+  .partHead{font-size:14px}
+  .book .line small{font-size:12px}
+}
+@media(max-width:360px){.guide-foot .linkbtn{padding:0}.book .browse .linkbtn{font-size:12px}.browse{column-gap:9px}}
+.book:not([data-mode=mark]) .article-credit, .book[data-mode=quiz] .imprint {display:none}
+.book[data-mode="quiz"][data-kind="2"] .memo .passage:before{content:attr(data-hint);color:var(--muted);font:500 14px/1.5 system-ui;display:block}
+.excerpt{margin:12px 0;background:#f8f8f2;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px 13px}
+.excerpt summary{font-size:14px;color:var(--jade);font-weight:600;line-height:1.65;cursor:pointer}
+.excerpt p{margin:10px 0;font:500 18px/1.88 var(--serif)}
+[data-mode="quiz"] .excerpt{display:none}
+[data-mode="plain"] .excerpt .red{color:inherit;font-weight:inherit}
+/* 红色只来自精读词表。答对提示、一般正确答案和未选中的划线保留各自的交互。 */
+.book[data-mode="mark"] .term.key em,
+.book[data-mode="quiz"] .term[data-open="true"] {
+  color: inherit;
+  font-weight: inherit;
+  border-bottom: 1px dotted #91a9a0;
+}
+.book[data-mode="mark"] .term.key:is(.active,:hover) em {
+  background: #edf5ef;
+  border-color: var(--jade);
+}
+.book.painting .term em { border-bottom-color: #91a9a0 !important }
+.book .good b, .book .pinAnswer b, .book .pinGood b,
+.book .flash[aria-expanded="true"] strong, .book .map strong {
+  color: inherit;
+  font-weight: 500;
+}
+.book .good i, .book .verdict { color: var(--jade) }
+.book .opts button.right, .book .steps button.right {
+  color: var(--jade);
+  border-color: #78ac98;
+  background: #edf6f0;
+}
+.book .essential {color:var(--red);font-weight:700}
+.book[data-mode="plain"] .passage .essential,
+.book[data-mode="plain"] .excerpt .essential,
+.book[data-mode="quiz"] .term:not([data-open="true"]) .essential {
+  color:inherit;
+  font-weight:inherit;
+}
+.book[data-mode="quiz"] .passage .term.partial[data-open="false"] {
+  display:inline; font:inherit; color:inherit; background:transparent;
+  border:0; margin:0; vertical-align:baseline; text-align:inherit;
+}
+.book[data-mode="quiz"] .memo .passage .term.partial[data-open="false"]::before { content: none }
+.word-blank {
+  display:inline-block; min-width:3.6em; margin:0 .15em;
+  text-align:center; font:600 .7em/1.85 "PingFang SC",sans-serif;
+  color:var(--jade); background:#e6f0ea; vertical-align:.1em;
+  border-radius:4px; border-bottom:1px solid #639984;
+}
+
+/* 速背页先呈现完整的正确搭配。每一行的辨析可独立展开。 */
+#quick {
+  --width: 830px;
+  color:var(--ink);
+  background:#f4f4ee;
+  font: 16px/1.55 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  min-height:100dvh;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+#quick button { touch-action:manipulation }
+.speed-header,.speed-actions,.speed-content {
+  width:min(var(--width),94%);
+  margin-inline:auto;
+}
+.speed-top {
+  position:sticky;
+  z-index:3;
+  top:0;
+  padding:18px 0 12px;
+  background:var(--paper);
+  border-bottom:1px solid #d6dfd6;
+}
+.speed-header,.speed-actions,.fact-links,.speed-links {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.speed-header h1 {font-size:clamp(19px,3.45vw,27px);letter-spacing:.015em;color:#193d35}
+.speed-header button,.speed-links button,.fact-links button,#tenToggle {
+  color:var(--jade);font-size:14px;font-weight:600;line-height:1.55;
+  padding:5px 1px;white-space:nowrap
+}
+.speed-header button span {font-size:21px;line-height:12px;vertical-align:-1px}
+.speed-actions {margin-top:11px}
+.speed-tabs {display:flex;gap:2px;background:#edf1ec;padding:3px;border-radius:9px}
+.speed-tabs button {padding:6px 17px;font-size:14px;line-height:1.45;border-radius:7px;font-weight:600}
+.speed-tabs [aria-pressed="true"] {background:var(--jade);color:#fff}
+#tenToggle {border-radius:7px;border:1px solid #cfddd5;padding:6px 13px}
+#tenCount {font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+#tenList {background:var(--paper);border:1px solid #d2dcd3;border-radius:12px;overflow:hidden;margin-top:16px}
+.speed-group h2 {
+  font-size:14px;letter-spacing:.05em;background:#e7efe9;
+  line-height:1.55;font-weight:650;color:var(--jade);padding:7px 21px
+}
+.speed-row+.speed-row {border-top:1px solid #e1e6df}
+.fact {display:grid;grid-template-columns:28px 1fr 13px;align-items:center;gap:9px;min-height:53px;
+  padding:11px 22px 11px 21px;text-align:left;width:100%;line-height:1.5}
+.fact:focus-visible {outline-offset:-3px}
+.fact-num {font-size:13px;color:#607669;font-variant-numeric:tabular-nums;font-weight:600}
+.fact-pair {display:grid;grid-template-columns:minmax(0,40%) 22px minmax(0,1fr);gap:10px;align-items:center}
+.fact-cue {font-size:16px;font-weight:550;text-wrap:pretty}
+.fact-pair::before {content:"→";color:#67887b;grid-column:2;grid-row:1}
+.fact-answer {grid-column:3;font:600 19px/1.55 var(--serif);text-wrap:pretty}
+.fact .essential {color:var(--red);font-weight:700}
+.fact-arrow {width:8px;height:8px;justify-self:center;transform:translateY(-2px) rotate(45deg);border:solid #749085;border-width:0 1.5px 1.5px 0}
+.fact[aria-expanded=true] .fact-arrow {transform:translateY(2px) rotate(225deg)}
+.fact-extra {font-size:15.5px;margin:0 42px 10px 58px;padding:2px 0 4px;line-height:1.7;color:#354b45}
+.fact-extra .fact-trap {font-size:15.5px;color:var(--blue);margin-bottom:6px}
+.fact-extra .fact-trap b {font-size:13px;background:#eaf2fc;padding:2px 6px;border-radius:4px;margin-right:4px}
+.fact-links {justify-content:flex-start;gap:16px;margin-top:4px}
+.fact-links .pointPin {font-size:13px;color:#885711}
+.fact-links .pointPin[aria-pressed=true]{color:#854907;background:#fdf1d8;padding-inline:6px}
+.speed-links {justify-content:center;gap:26px;padding:11px 0 15px}
+.speed-links button {font-size:13.5px;color:#4d685d}
+.testing .fact-arrow {visibility:hidden}
+.fact-gap {display:inline-block;border-radius:6px;padding:4px 14px;color:var(--jade);background:#edf3ec;
+  font:500 14px/1.6 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+@media(hover:hover){.fact:hover,#tenToggle:hover{background:#f6f8f2}.speed-links button:hover,.fact-links button:hover{text-decoration:underline}}
+@media(max-width:680px) {
+  .speed-top {padding:12px 0 9px}
+  .speed-header,.speed-actions{gap:6px}
+  .speed-header h1{font-size:clamp(17px,5.1vw,22px);letter-spacing:0}
+  .speed-header button,.speed-links button,#tenToggle{font-size:13px}
+  .speed-actions {margin-top:8px}
+  .speed-tabs button {font-size:13px;padding:6px 12px}
+  #tenToggle{padding:5px 10px}
+  #tenCount{font-size:12px}
+  #tenList{border-radius:10px;margin-top:10px}
+  .speed-group h2{font-size:13px;padding:5px 13px}
+  .fact{grid-template-columns:19px 1fr 10px;min-height:46px;padding:9px 13px;gap:6px}
+  .fact-num{font-size:12px;align-self:start;line-height:2}
+  .fact-pair{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 7px;line-height:1.55}
+  .fact-cue{font-size:15px}
+  .fact-pair::before{display:none}
+  .fact-answer{font-size:17px;line-height:1.5}
+  .fact-answer::before{content:"→";font:500 15px system-ui;color:#577e70;margin-right:7px}
+  .fact-extra{margin:0 16px 8px 38px;font-size:14px}
+  .fact-extra .fact-trap{font-size:14px}
+  .fact-links button{font-size:13px}
+  .speed-links{gap:18px}
+}
+@media(max-width:360px){
+  .speed-header h1{font-size:16.5px}
+  .speed-header button{font-size:12px}
+  .speed-tabs button{padding-inline:8px}
+  #tenToggle{padding-inline:7px}
+  .fact{padding-inline:9px}
+  .fact-extra{margin-left:34px}
+  .speed-links{gap:13px}
+}
+/* 仅十个考点有旁批，其余正文不显示链接、底线和侧栏。 */
+.book .spread.quiet{display:block}
+.book .spread.quiet article {max-width:920px;margin:auto}
+.book[data-mode="mark"]:not(.painting) .term:not(.annotated){cursor:text}
+.book[data-mode="mark"]:not(.painting) .term:not(.annotated) em{
+  color:inherit;font-weight:inherit;background:transparent;border:0;white-space:normal!important
+}
+#returnTen {font-size:15px;white-space:nowrap;font-weight:600;min-width:auto}
+@media(max-width:375px){#returnTen{font-size:13px}}
+@media(max-width:349px){#returnTen{font-size:12px}.book .bar nav button{font-size:12px;padding-inline:4px}}
+.fact-answer .essential {white-space:nowrap}
+.speed-row[data-topic="6:1"] .fact-cue {text-wrap:wrap}
+@media(max-width:680px){.speed-row[data-topic="6:1"] .fact-cue .essential{text-wrap:wrap}}
+.fact[aria-expanded=true]{background:#fbfcf9}
+.speed-row .fact { -webkit-tap-highlight-color:transparent }
+@media(max-width:680px) {
+  .speed-row[data-topic="2:2"] .fact-answer {text-wrap:wrap;padding-left:20px;text-indent:-20px}
+  .speed-row[data-topic="2:2"] .fact-answer .essential:first-child {white-space:nowrap}
+  .fact-cue .essential {text-wrap:balance}
+}
+@media(max-width:354px){
+  .speed-row[data-topic="9:0"] .fact-answer{font-size:15px}
+}
+@media(max-width:319px){
+  .fact-answer .essential,.speed-row[data-topic="2:2"] .fact-answer .essential:first-child{white-space:normal}
+}
+
+/* 单列书页。上下两端分别负责阅读方式、核心考点翻页。 */
+.book {
+  --sheet-width: 930px;
+  --text: #34423f;
+  --context: #6a7571;
+  --fog: #f2f6f2;
+  --bottom-size: calc(55px + env(safe-area-inset-bottom));
+  --reading-size: clamp(19px, 1.7vw, 22px);
+}
+.book .bar .wrap.topline, .book main.wrap {width:min(94%,var(--sheet-width))}
+.book main.wrap {padding-bottom:calc(var(--bottom-size) + 28px)}
+.book .bar .wrap.topline {min-height:62px;gap:14px}
+.desk-title {color:var(--jade);font-size:17px;font-weight:650;margin-right:auto}
+.book .bar nav button {padding:5px 17px;font-size:15px;min-height:35px}
+.book button {touch-action:manipulation}
+.book :is(button,.study-unit,.term,summary) {-webkit-tap-highlight-color:transparent}
+.more-tools {position:relative}
+#doneTool, .book.painting #more {display:none}
+.book.painting #doneTool {display:block}
+#more, #doneTool {
+  font-size:15px;font-weight:600;border-radius:8px;min-height:40px;
+  white-space:nowrap;padding:4px 13px
+}
+#more {
+  color:var(--jade);background:var(--paper);border:1px solid #c6d8cf;
+  display:flex;align-items:center;gap:9px
+}
+#more span, .point-toggle::after {
+  content:"";width:7px;height:7px;border:solid currentColor;
+  border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)
+}
+#more[aria-expanded=true], .tool-grid button:hover, #fromTop:hover {background:#f0f5f0}
+#more[aria-expanded=true] span,.point-toggle[aria-expanded=true]::after {transform:translateY(2px) rotate(225deg)}
+#morePanel {
+  position:absolute;right:0;top:calc(100% + 7px);width:min(336px,94vw);
+  padding:12px 14px 5px;background:var(--paper);box-shadow:0 9px 36px #15383126;
+  border-radius:12px;border:1px solid #d4ddd6;overflow:auto;
+  max-height:calc(100vh - 70px);max-height:calc(100dvh - 70px)
+}
+#morePanel .turn {justify-content:space-between;padding-bottom:9px;border-bottom:1px solid var(--line)}
+#morePanel .turn button {min-width:40px;height:38px}
+#morePanel #whichBadge {
+  display:block;color:var(--jade);text-align:center;min-width:0;
+  font-size:15px;font-weight:600;line-height:38px;white-space:nowrap
+}
+#morePanel .chapterSelect {width:100%}
+#morePanel #which {position:absolute;inset:0;opacity:0;max-width:none;width:100%;height:100%}
+#morePanel .chapterSelect:focus-within {outline:2px solid #bd8e36}
+.tool-grid {display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 0}
+.book #morePanel .tool-grid button {
+  color:var(--jade);border-radius:7px;font:600 14px/1.6 "PingFang SC",system-ui,sans-serif;
+  min-height:43px;border:1px solid #dbe4dc;background:#f6f9f5
+}
+.book #morePanel .tool-grid button:hover {background:#e7f1e8}
+#morePanel #fromTop {display:block;border-top:1px solid var(--line);width:100%;min-height:41px}
+#coreBar {
+  position:fixed;bottom:0;left:0;right:0;z-index:12;
+  border-top:1px solid #d1ddd5;box-shadow:0 -4px 18px #20463408;
+  background:var(--paper);height:var(--bottom-size);padding-bottom:env(safe-area-inset-bottom)
+}
+.book:not([data-mode=mark]) #coreBar,.book.only-pins #coreBar,.book.painting #coreBar {display:none}
+.core-turn {display:grid;margin:auto;height:100%;width:min(96%,540px);grid-template-columns:1fr 1fr 1fr;align-items:center}
+.core-turn button {min-height:44px;border-radius:8px;color:var(--jade);font-size:15px;font-weight:600;white-space:nowrap}
+.core-turn button>span[aria-hidden] {font:500 23px/1 system-ui;vertical-align:-1px;margin-inline:4px}
+#coreIndex {font-variant-numeric:tabular-nums;font-weight:550;font-size:14px;color:#46665c;
+  position:relative;background:linear-gradient(var(--line),var(--line)) left center / 1px 45% no-repeat,
+  linear-gradient(var(--line),var(--line)) right center / 1px 45% no-repeat}
+@media (hover:hover) {
+  .core-turn button:hover,#coreIndex:hover {background-color:#edf4ee}
+}
+.book:not(.only-pins) > #pinNotice {bottom:calc(var(--bottom-size) + 8px)}
+.book .spread {display:block}
+.book .spread article, .book .spread.quiet article {max-width:none}
+.book .spread .line {gap:8px}
+.book .spread .line small {letter-spacing:0}
+.book .docline {margin:7px 0 12px}
+.book .legend {white-space:nowrap}
+.book .tools {justify-content:flex-end}
+.book .page {box-shadow:none}
+.book .byline {letter-spacing:0}
+.book .row {margin-bottom:12px}
+.book .row h1 {font-size:clamp(24px,2.6vw,33px);letter-spacing:.02em}
+.book .row .tools {flex-direction:column;align-items:flex-end;gap:4px}
+.book .original-paragraph {margin:13px 0;font:500 var(--reading-size)/1.9 var(--serif);line-break:strict}
+.book .spread .original-paragraph .passage {
+  display:inline;color:var(--text);font:inherit;line-height:inherit;margin:0;
+  padding:0;border:0;background:none;white-space:normal;overflow-wrap:anywhere
+}
+.book[data-mode=mark] .original-paragraph>.passage {color:var(--context)}
+.book[data-mode=mark] .memo .original-paragraph>.passage {color:var(--text)}
+.book[data-mode=mark] .spread.quiet .original-paragraph>.passage {color:var(--context)}
+.book .memo .original-paragraph {font:500 18px/1.65 "PingFang SC","Microsoft YaHei",sans-serif}
+.book .memo .original-paragraph>.passage,.book .memo .study-unit .passage {white-space:pre-line}
+.book .memo .original-paragraph>.passage {display:block;padding:2px 0 13px;border-bottom:1px solid #e6eae4}
+.book .memo .original-paragraph:last-of-type>.passage {border:0;padding-bottom:0}
+.book[data-mode=mark] .memo .original-paragraph>.passage .term[data-task="0"] {font-weight:500}
+.book .spread .original-paragraph :is(.term,.term.active,.term:hover) em {
+  color:inherit;background:none;border:0;font-weight:inherit;white-space:normal!important
+}
+.book[data-mode=mark] .study-unit .passage .term:not(.annotated) em {color:var(--text)}
+.book:not([data-mode=mark]) .study-unit {display:inline}
+.book:not([data-mode=mark]) .point-toggle {display:none}
+.book .study-unit .inline-note[hidden] {display:none}
+.book[data-mode=mark] .study-unit {
+  display:grid;align-items:start;grid-template-columns:32px minmax(0,1fr);
+  background:var(--fog);padding:12px 18px 12px 10px;column-gap:10px;
+  margin:16px 0;border:1px solid transparent;border-radius:10px;cursor:pointer;
+  scroll-margin-top:calc(var(--barheight) + 16px);scroll-margin-bottom:calc(var(--bottom-size) + 12px)
+}
+.book[data-mode=mark] .study-unit.examining {
+  border-color:#abc7b9;background:#f0f6f1;overflow-anchor:none
+}
+.book[data-mode=mark] .study-unit .point-toggle {
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  gap:5px;font:650 13px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums;
+  color:#46705f;border-radius:6px;min-height:42px;padding-top:4px
+}
+.book[data-mode=mark] .study-unit .point-toggle[aria-expanded=true] {color:var(--jade)}
+.book[data-mode=mark] .study-unit .passage {display:block;align-self:center;cursor:pointer;text-wrap:pretty}
+.book .study-unit .point-toggle:focus-visible {outline-offset:0}
+.book .passage .term.annotated.pinTerm::before {content:none}
+.book .study-unit:has(.pinTerm) .point-toggle::after {content:"★";color:#946208;line-height:1;transform:none;border:0;width:auto;height:auto}
+.book .passage .word-group,.book .inline-note .word-group,.book .pinGood .word-group,#quick .word-group {white-space:nowrap}
+.book[data-mode=mark] .short-phrase,.book .inline-note .short-phrase {white-space:nowrap}
+.book[data-mode=mark] .memo .passage .transition-from,.book[data-mode=mark] .memo .passage .transition-to {white-space:nowrap}
+.book[data-mode=mark] .study-unit .passage.role-clause {
+  display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);
+  gap:8px 18px;align-items:center
+}
+.book[data-mode=mark] .study-unit .role-clause .role-action,
+.book[data-mode=mark] .memo .role-clause [data-task="1"] {
+  grid-column:2;grid-row:1;font:600 var(--reading-size)/1.65 var(--serif);
+  text-indent:-1.25em;padding-left:1.25em
+}
+.book[data-mode=mark] .study-unit .role-clause .role-action::before,
+.book[data-mode=mark] .memo .role-clause [data-task="1"]::before {
+  content:"→";display:inline-block;color:#578471;font:500 .96em/1 system-ui;
+  width:1.25em;text-indent:0
+}
+.book[data-mode=mark] .memo .role-clause [data-task="0"] {grid-column:1;grid-row:1}
+.book[data-mode=mark]:not(.painting) .memo .role-ask {display:none}
+.book[data-mode=mark]:not(.painting) #p6.memo article {display:flex;flex-direction:column}
+.book[data-mode=mark]:not(.painting) #p6.memo .original-paragraph {margin:0}
+.book[data-mode=mark]:not(.painting) #p6.memo .original-paragraph:has([data-point="8"]) {order:1}
+.book[data-mode=mark]:not(.painting) #p6.memo .original-paragraph:has([data-point="7"]) .study-unit {margin:4px 0 0}
+.book[data-mode=mark]:not(.painting) #p6.memo .original-paragraph:has(>.passage) {order:2}
+.book[data-mode=mark]:not(.painting) #p6.memo .excerpt {order:3}
+.book.painting .point-toggle {pointer-events:none}
+.book.painting .inline-note {display:none!important}
+.book.painting .study-unit .passage.role-clause {display:block}
+.book.painting .memo .role-clause [data-task="1"]::before {content:none}
+.book.painting .memo .role-clause [data-task="1"] {padding:0;text-indent:0}
+.book.painting .study-unit .passage {cursor:crosshair}
+/* 对照紧接当前语句，展开详细内容不覆盖正文。 */
+.book .study-unit aside.inline-note {
+  display:block;grid-column:1/-1;position:relative;background:var(--paper);
+  font:400 15px/1.7 "PingFang SC",system-ui,sans-serif;cursor:auto;
+  padding:12px 16px 6px;border:0;border-radius:7px;margin:12px 0 0 8px;color:#334740
+}
+.inline-note .rewrite {grid-template-columns:3em minmax(0,1fr);gap:7px;align-items:start;margin:0 0 5px}
+.inline-note .rewrite i {letter-spacing:.03em;font:600 13px/1.75 "PingFang SC",system-ui,sans-serif;
+  padding:0 3px;border-radius:4px;margin-top:2px}
+.inline-note .bad i {color:var(--blue);background:#edf4fc}
+.inline-note .good i {color:var(--jade);background:#eaf3ed}
+.inline-note .brief i {color:#556760;background:#f3f4ef}
+.inline-note .rewrite p {font-size:16px;line-height:1.75;text-wrap:pretty}
+.inline-note .bad b {font-weight:550}
+.inline-note .brief p {color:#3d5049;font-size:15px}
+.inline-note .note-actions {position:relative;border-top:1px solid #e3e9e3;margin-top:10px;padding-top:3px}
+.inline-note .note-tools {position:absolute;right:0;top:4px;display:flex;align-items:center;gap:12px}
+.inline-note .note-tools button {color:var(--jade);font-size:13px;font-weight:550;min-height:36px}
+.book .note-tools .pointPin {font-size:13px;border:0;background:none;padding:0 4px;color:#86561c}
+.study-details {font-size:15px;line-height:1.7}
+.study-details summary {font-size:13px;color:var(--jade);font-weight:600;line-height:36px;cursor:pointer;width:max-content}
+.study-details p {margin:4px 0 8px}
+.study-details .tip {color:#51675f}
+.study-links {font-size:13px;display:flex;gap:6px 16px;flex-wrap:wrap;margin:10px 0}
+#quick .study-details {font-size:inherit}
+#quick .study-details summary {line-height:1.8;padding:4px 0}
+#quick .fact-answer .essential:not(.short-phrase) {white-space:normal}
+#quick .speed-row[data-topic="6:1"] .fact-answer, #quick .speed-row[data-topic="6:0"] .fact-answer {text-wrap:pretty}
+@media(max-width:760px){
+  .desk-title {display:none}
+  .book {--bottom-size:calc(51px + env(safe-area-inset-bottom));--reading-size:19px}
+  .book .bar .wrap.topline {min-height:55px;gap:10px}
+  .book .bar nav {flex:1;display:grid;grid-template-columns:1fr 1fr 1.4fr}
+  .book .bar nav button {padding:4px 8px;font-size:15px;min-height:34px}
+  #more,#doneTool {font-size:14px;min-height:39px;padding:4px 12px}
+  .book .row .tools {flex-direction:row;align-items:center;justify-content:space-between}
+  .book .row h1 {font-size:clamp(21px,6.2vw,25px)}
+  .book .legend,.book .browse .linkbtn,.book .entryArrows .linkbtn {font-size:12px}
+  .book .legend {gap:9px}
+  .book .browse {gap:8px}
+  .book .legend span {gap:4px}
+  .book .legend span::before {width:6px;height:6px}
+  .book .original-paragraph {line-height:1.85;margin:10px 0}
+  .book .memo .original-paragraph {line-height:1.65}
+  .book .spread article {padding:16px}
+  .book .spread article .docline {margin:6px 0 10px}
+  .book .spread .line:after {display:none}
+  .book .spread .line small {margin-left:auto;white-space:nowrap}
+  .book .spread .line {gap:3px 8px}
+  .book #sheets .spread .line .topic {font-size:15px;order:0;width:auto;max-width:none}
+  .book[data-mode=mark] .study-unit {margin:12px -6px;padding:9px 10px 9px 5px;grid-template-columns:25px minmax(0,1fr);gap:0 6px}
+  .book[data-mode=mark] .study-unit .point-toggle {font-size:12px;min-height:36px;gap:4px}
+  .book[data-mode=mark] .study-unit .passage.role-clause {display:block;text-wrap:wrap}
+  .book[data-mode=mark]:not(.painting) .memo .role-clause {display:flex!important;flex-direction:column;align-items:stretch;gap:2px}
+  .book[data-mode=mark] .memo .role-clause [data-task="0"] {order:-1}
+  .book[data-mode=mark] .study-unit .role-clause .role-action,
+  .book[data-mode=mark] .memo .role-clause [data-task="1"] {display:block;font-size:18px}
+  .book .study-unit aside.inline-note {margin:9px -4px -3px 1px;padding:10px 9px 3px}
+  .inline-note .rewrite {grid-template-columns:34px minmax(0,1fr);gap:7px;margin:0 0 5px}
+  .inline-note .rewrite p {line-height:1.65;font-size:15px;text-wrap:wrap}
+  .inline-note .rewrite i {font-size:12px}
+  .inline-note .brief p,.study-details,.study-details .tip {font-size:14px}
+  .inline-note .note-actions {margin-top:8px}
+  .study-details summary {font-size:13px}
+  .inline-note .note-tools {gap:8px}
+  .book .core-turn button {font-size:14px}
+  .book #coreIndex {font-size:13px}
+}
+@media(max-width:360px){
+  .book {--reading-size:18px}
+  .book .bar nav button {font-size:14px;padding-inline:3px}
+  .book .bar .wrap.topline {gap:6px}
+  .book .memo .original-paragraph {font-size:17px}
+  .book .spread article {padding-inline:12px}
+  .book[data-mode=mark] .study-unit {padding-right:7px;padding-left:4px;column-gap:4px}
+  .book .inline-note .rewrite p {font-size:14px}
+  .book .core-turn button {font-size:13px}
+  .book .inline-note .note-tools {gap:4px}
+  .book .note-tools .pointPin, .book .fold-note, .study-details summary {font-size:12px}
+  .book .core-turn button>span[aria-hidden] {margin-inline:1px}
+}
+@media(max-width:304px) {
+  .book .short-phrase,.book .word-group,.book .passage .word-group,#quick .word-group {white-space:normal!important}
+}
+/* 方向词和目标成组，手机上按同一缩进逐组对读。 */
+.book[data-mode=mark] #p8.memo .transition-to {display:inline-block}
+.book[data-mode=mark] .study-unit .passage .word-group {display:inline-block;text-indent:0}
+@media (max-width:455px) {
+  .book[data-mode=mark] #p8.memo .transition-to {display:block}
+  .book[data-mode=mark] #p8.memo .transition-from {font:500 16px/1.7 var(--serif)}
+}
+.book[data-mode=mark] .excerpt .essential {cursor:pointer}
+.book[data-mode=mark] #p6.memo .original-paragraph .study-unit {margin-inline:0}
+.book[data-mode=mark] .memo .original-paragraph .passage .term[data-task="1"]:not([data-open="false"]) {font-weight:500}
+.book[data-mode=mark] .quiet .original-paragraph .passage .term[data-task="1"]:not([data-open="false"]) {font-weight:400}
+.book[data-mode=mark] .memo .study-unit .passage.role-clause .term[data-task="1"]:not([data-open="false"]) {font:600 18px/1.65 var(--serif)}
+/* 自测时保留节号和出处，避免节名泄题。两组职责沿用原文顺序。 */
+.book[data-mode=quiz] #sheets .spread .line .topic {display:none}
+.book[data-mode=quiz] #p6:not(.memo) .original-paragraph .role-clause {
+  display:block;background:var(--fog);margin:10px 0;padding:8px 12px;border-radius:8px
+}
+.book[data-mode=quiz] #p6:not(.memo) .role-action {display:block}
+.book[data-mode=quiz] #p6:not(.memo) .role-action::before {
+  content:"→ ";font:500 .95em/1 system-ui;color:var(--jade)
+}
+.book[data-mode=quiz] #count {white-space:nowrap;font-size:13px}
+@media(max-width:375px){
+  .book[data-mode=quiz] .bar .wrap.quizinner{gap:3px}
+  .book[data-mode=quiz] #count {font-size:11px}
+  .book[data-mode=quiz] #reveal {font-size:12px;padding:5px}
+  .book[data-mode=quiz] .choices button {font-size:12px;padding:5px 4px}
+}
+/* 回到错题本，手机顶部始终只保留四个阅读按钮。 */
+.readHint a {white-space:nowrap}
+.return-home,.tool-links a {font-size:14px;color:var(--jade);text-decoration:none;font-weight:600;white-space:nowrap}
+.speed-header h1 {margin-right:auto}
+.tool-links {display:flex;align-items:center;justify-content:space-around;border-top:1px solid var(--line)}
+#morePanel .tool-links #fromTop {border-top:0;width:auto}
+@media(max-width:400px) {
+  .return-home {font-size:13px}
+  .speed-header h1 {font-size:clamp(15px,4.75vw,19px)}
+}
+@media(max-width:345px) {.speed-header h1{font-size:15px}}
