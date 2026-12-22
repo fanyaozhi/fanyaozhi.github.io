@@ -224,6 +224,16 @@
     if (key === "star") return bank.filter((q) => marked(q).star);
     return bank.filter((q) => bucket(q) === key);
   }
+  // 图形题仅允许引用题库内的 PNG，其他内容一律按普通文本处理。
+  const localFigure = (line) =>
+    /^!\[([^\]\r\n]+)\]\((question-bank\/figures\/[\w-]+\/[\w-]+\.png)\)$/.exec(line);
+  function questionText(value, compact = false) {
+    return value.split("\n").map((line) => {
+      const image = localFigure(line);
+      if (!image) return esc(line);
+      return compact ? "" : `<img class="question-figure" src="./${image[2]}" alt="${esc(image[1])}">`;
+    }).join("\n").trimEnd();
+  }
   function choices(q, s, review) {
     const id = q.id,
       order = s.order[id],
@@ -242,7 +252,7 @@
         const tag = right ? (chosen ? "正确答案" : "正确选项") : wrong ? "选择错误" : "";
         return button(
           "select",
-          `<span class="letter">${letter}</span><span class="option-text">${esc(q.options["ABCDEFGH".indexOf(key)])}</span>
+          `<span class="letter">${letter}</span><span class="option-text">${questionText(q.options["ABCDEFGH".indexOf(key)])}</span>
         ${tag ? `<span aria-label="${tag}" class="sign">${icon(right ? "check" : "close", 19)}</span>` : ""}`,
           "option " + style + (chosen ? " mine" : ""),
           `data-choice="${letter}" aria-pressed="${chosen}" ${fixed ? "disabled" : ""}`,
@@ -275,6 +285,7 @@
     const errorType = q.subject === "资料分析" && analysisErrors.includes(q.chapter);
     const topics = unique([...(errorType ? [] : [q.chapter]), ...(q.tags || [])]);
     const analysis = esc(q.analysis)
+      .replace(/^【(?:具体错因|注意事项)】.+$/gm, '<strong class="red review-note">$&</strong>')
       .replace(/^(?:【速算笔记】.+|【考场速算】)$/gm, '<strong class="red">$&</strong>')
       .replace(/^【常规算法】$/gm, "<strong>$&</strong>");
     return `<div class="explanation">
@@ -512,9 +523,13 @@
   }
   // 图、表各占一段，首行为标题，后续按制表符分列。普通材料照原样转义。
   function materialBody(text, questionIndex) {
-    if (!text.includes("\t")) return esc(text);
+    if (!text.includes("\t") && !text.includes("![")) return esc(text);
     return text.split("\n\n").map((block, blockIndex) => {
       const [title, ...lines] = block.split("\n");
+      const image = lines.length === 1 && localFigure(lines[0]);
+      if (image) {
+        return `<figure><figcaption>${esc(title)}</figcaption><div class="data-scroll"><a class="material-chart" href="./${image[2]}" target="_blank" rel="noopener" title="查看大图"><img src="./${image[2]}" alt="${esc(image[1])}"></a></div></figure>`;
+      }
       const rows = lines.map((line) => line.split("\t"));
       if (rows.length < 2 || rows[0].length < 2 || rows.some((r) => r.length !== rows[0].length))
         return `<p>${esc(block)}</p>`;
@@ -533,16 +548,22 @@
       ) {
         body = annualBars(rows, `stripes-${questionIndex}-${blockIndex}`);
       } else if (/^表\d+ /.test(title)) {
-        const header = rows[0].map((v) => {
+        const header = (row) => row.map((v) => {
           const label = esc(v).replace(/^(原材料|供应商|从业)/, "$1<wbr>");
           return `<th scope="col">${label}</th>`;
         }).join("");
-        const data = rows.slice(1).map(([name, ...cells]) => {
+        const data = rows.slice(1).map((row) => {
+          const [name, ...cells] = row;
+          if (name === "地区" && rows[0][0] === name) return `<tr class="column-labels">${header(row)}</tr>`;
           const label = esc(name).replace(/（[^（）]+）$/, "<br>$&");
           return `<tr><th scope="row">${label}</th>${cells.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`;
         }).join("");
-        const byYear = rows[0][0] === "年份" && rows[0].length === 5 && rows[0].slice(1).every((v) => /^\d{4}$/.test(v));
-        body = `<table${byYear ? ' class="by-year"' : ""} aria-label="${esc(title)}"><thead><tr>${header}</tr></thead><tbody>${data}</tbody></table>`;
+        const [first, ...columns] = rows[0];
+        let layout = "";
+        if (first === "年份" && columns.length === 4 && columns.every((v) => /^\d{4}$/.test(v))) layout = "by-year";
+        else if (first === "地区" && columns.every((v) => /^\d{4}$/.test(v))) layout = "year-series";
+        else if (columns.length <= 2 || (first === "地区" && rows[2]?.[0] === first)) layout = "short-table";
+        body = `<table class="${layout}" aria-label="${esc(title)}"><thead><tr>${header(rows[0])}</tr></thead><tbody>${data}</tbody></table>`;
       } else return `<p>${esc(block)}</p>`;
       return `<figure><figcaption>${esc(title)}</figcaption><div class="data-scroll" tabindex="0">${body}</div></figure>`;
     }).join("");
@@ -566,7 +587,7 @@
       </header>
       ${annotated ? politics.sheet(q, s, choices(q, s, review), fixed ? answerStats(q, s) : "") +
         (fixed && marked(q).note ? meta("笔记", marked(q).note) : "") : `<div class="content ${material && state.prefs.split ? "split" : ""}">
-        ${material}<section><div class="stem">${esc(q.stem)}</div>
+        ${material}<section><div class="stem">${questionText(q.stem)}</div>
         ${choices(q, s, review)}
         ${fixed ? explain(q, s) : ""}</section>
       </div>`}
@@ -705,7 +726,7 @@
         <div class="row bank-info"><span class="q-type">${Quiz.types[q.type]}</span>${esc(q.subject)} · ${esc(q.chapter)}
         ${politics?.lessons.has(q.id) ? button("p-open", "国考第 " + politics.lessons.get(q.id).number + " 题 · 精读", "blue", attr("value", politics.lessons.get(q.id).number)) : ""}
         <span class="status ${status}">${tabs[status]}</span></div>
-        <button class="question-link" data-action="single" ${attr("id", q.id)}>${esc(q.stem)}</button>
+        <button class="question-link" data-action="single" ${attr("id", q.id)}>${questionText(q.stem, true)}</button>
         <div class="row spread bank-footer"><small>重练 ${m.attempts || 0} 次 · 答错 ${m.wrong || 0} 次${m.due && !due(q) ? " · " + new Date(m.due).toLocaleDateString("zh-CN", { month: "numeric", day: "numeric" }) + " 复习" : ""}</small>
           ${controls(q.id, true)}</div></div>`;
             })

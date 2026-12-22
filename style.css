@@ -848,6 +848,33 @@ main {
   min-width: 0;
   flex: 1;
 }
+.question-figure {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  margin: 10px auto 0;
+  background: white;
+  border-radius: 5px;
+}
+.options:has(.question-figure) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.options:has(.question-figure) .option {
+  position: relative;
+  padding: 9px 8px;
+  gap: 7px;
+  border-color: var(--line);
+}
+.option-text .question-figure {
+  max-width: 136px;
+  margin: auto;
+  border-radius: 50%;
+}
+.options:has(.question-figure) .sign {
+  position: absolute;
+  top: 0;
+  right: 4px;
+}
 .letter {
   flex-shrink: 0;
   display: grid;
@@ -969,6 +996,22 @@ kbd {
   border-radius: 8px;
   background: var(--card);
 }
+.material-chart,
+.material-chart img {
+  display: block;
+  width: 100%;
+  min-width: 530px;
+  cursor: zoom-in;
+}
+.data-scroll tbody .column-labels th {
+  font-weight: 600;
+  background: var(--sky);
+}
+@container (width < 532px) {
+  .material figure:has(.material-chart) figcaption::after {
+    content: "左右滑动查看完整数据，点图可放大";
+  }
+}
 .data-scroll svg {
   display: block;
   width: 100%;
@@ -1019,6 +1062,19 @@ kbd {
   min-width: 21em;
   table-layout: fixed;
 }
+.data-scroll .short-table {
+  font-size: 0.95em;
+  min-width: 21em;
+}
+.data-scroll :is(.short-table, .year-series) :is(th, td) {
+  padding-inline: 0.18em;
+}
+.year-series tbody th {
+  min-width: 4.1em;
+  max-width: 4.4em;
+  white-space: normal;
+  text-wrap: balance;
+}
 .by-year :is(th, td) {
   padding-inline: 0.2em;
 }
@@ -1033,12 +1089,12 @@ kbd {
   }
 }
 @container (width < 27em) {
-  .material figure:has(table:not(.by-year)) figcaption::after {
+  .material figure:has(table:not(.by-year, .short-table)) figcaption::after {
     content: "左右滑动查看完整数据";
   }
 }
 @container (width < 21em) {
-  .material figure:has(.by-year) figcaption::after {
+  .material figure:has(.by-year, .short-table) figcaption::after {
     content: "左右滑动查看完整数据";
   }
 }
@@ -1050,6 +1106,12 @@ kbd {
 }
 .explanation {
   margin-top: 20px;
+}
+.explanation .review-note {
+  color: #b4232d;
+}
+:root[data-theme="dark"] .explanation .review-note {
+  color: #ff9b9f;
 }
 .stats {
   display: grid;
