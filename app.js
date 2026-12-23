@@ -403,6 +403,17 @@
           <a href="./health/#read" class="btn primary">进入精读</a>
         </div>
       </div>
+      <div class="pol-book" role="group" aria-labelledby="economy-title">
+        <div>
+          <h3 id="economy-title">《扩大内需、就业优先与宏观政策》</h3>
+          <small>4 份材料 · 33 节 · 20 组核心考点 · 16 道联练题</small>
+        </div>
+        <div class="row">
+          <a href="./economy/" class="btn soft">核心速背</a>
+          <a href="./economy/#quiz" class="btn soft">遮词自测</a>
+          <a href="./economy/#read" class="btn primary">进入精读</a>
+        </div>
+      </div>
     </section>
     <div class="home-grid">
       <section class="card panel subjects">

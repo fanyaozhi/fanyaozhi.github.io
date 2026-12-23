@@ -189,11 +189,12 @@ const Highlights = (() => {
         '</p><details class="pinDetail"><summary>查看陷阱与解析</summary>' +
         '<div class="rewrite bad"><i>✗</i><p>' +
         point.bad +
-        '</p></div><p class="why"><strong>为什么</strong>' +
-        e(point.why) +
-        '</p><p class="tip"><strong>记住　</strong>' +
-        point.tip +
-        "</p></details>"
+        '</p></div>' +
+        (options.explainPoint
+          ? options.explainPoint(point, e)
+          : '<p class="why"><strong>为什么</strong>' + e(point.why) +
+            '</p><p class="tip"><strong>记住　</strong>' + point.tip + "</p>") +
+        "</details>"
       );
     }
     function render() {

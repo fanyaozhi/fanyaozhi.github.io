@@ -1,0 +1,197 @@
+/* 主题速背 */
+#quick {--width:850px}
+#quick .speed-header h1 {font-size:clamp(17px,3.1vw,26px);line-height:1.45;letter-spacing:.01em}
+#quick .fact-pair {grid-template-columns:minmax(0,39%) 18px minmax(0,1fr)}
+#quick .fact-answer {font-size:18px;line-height:1.64}
+#quick .fact {min-height:49px;padding-block:9px}
+#quick .speed-links {flex-wrap:wrap;gap:4px 19px}
+#quick .speed-links button{padding:7px 0}
+#quick .fact-extra .fact-trap {text-wrap:pretty}
+#quick .fact-answer .essential {white-space:normal}
+#quick .fact-answer .essential.short-phrase {white-space:nowrap}
+#quick .pair-table {display:inline-grid;grid-template-columns:auto auto auto;align-items:baseline;column-gap:8px;vertical-align:top;font-size:17px;line-height:1.72}
+#quick .pair-row {display:contents}
+.pair-row .arr {color:#527b70;font:500 15px/1.5 system-ui}
+#quick:not(.testing) .paired .fact-pair:before {visibility:hidden}
+#quick .paired .fact-cue {grid-column:1;grid-row:1}
+#quick .paired .fact-answer {grid-row:1}
+#quick .fact[aria-expanded=true]{background:#f9fcf9}
+#quick button{-webkit-tap-highlight-color:transparent}
+.book .paper-nav {display:flex;align-items:center;justify-content:space-between;margin:6px 0 12px;gap:8px}
+.book .paper-nav .readHint,.book .paper-nav .entryArrows{margin:0;padding:0}
+.book .paper-nav .readHint button{padding:1px 0;font-size:14px}
+.book .paper-nav button {text-decoration:none!important}
+#docTabs {display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+#docTabs button{padding:8px 0;border-radius:6px;border:1px solid #ccdbd0;background:var(--paper);font-size:14px;line-height:1.65;color:var(--jade);font-weight:600}
+#docTabs button:hover {background:#edf4ee}
+.book .file-head {display:flex;justify-content:space-between;gap:10px;align-items:flex-start;color:var(--jade);margin:0 0 18px;border-bottom:1px solid #cbded4;padding-bottom:15px}
+.file-head h2{font:700 clamp(21px,2.25vw,27px)/1.5 var(--serif);color:#193e33;margin:3px 0 5px;letter-spacing:.02em}
+.file-head>div:first-child {min-width:0}
+.file-head small {font-weight:650;font-size:13px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.file-head a {font-size:14px;white-space:nowrap}
+.file-head p{font-size:14px;color:var(--muted);line-height:1.65}
+.book .original-paragraph.order {font-weight:700;text-align:center;font-size:20px}
+.book .original-paragraph.date,.book .original-paragraph.origin {text-align:left;font:400 14px/1.65 "PingFang SC",sans-serif;color:var(--muted)}
+.book .original-paragraph.subhead {font:650 18px/1.6 "PingFang SC",sans-serif;margin-top:18px}
+.book .original-paragraph.date .passage {color:var(--muted)}
+.book .spread article {padding:22px clamp(20px,2.5vw,36px)}
+.book .row h1 {font-size:clamp(21px,2.3vw,31px)}
+.book[data-mode=plain] .spread:not(.memo) .line,.book[data-mode=plain] .row .legend {display:none}
+.book[data-mode=plain] .spread:not(.memo) .original-paragraph:not(.order,.subhead,.date,.origin) {text-indent:2em}
+.book[data-mode=plain] .spread:not(.memo):not(:has(.file-head)){border:0}
+.book[data-mode=plain] .spread:not(.memo):not(:has(.file-head)) article {padding-block:3px}
+.book[data-mode=plain] .spread:not(.memo):has(.file-head) article {padding-bottom:3px}
+.book[data-mode=plain] .spread:not(.memo) .original-paragraph {margin:10px 0}
+.book[data-mode=plain] .spread:not(.memo) .original-paragraph.order {margin-top:24px}
+.book[data-mode=mark] .study-unit .passage .term:not([data-open]) {white-space:nowrap}
+.book[data-mode=mark] .memo .study-unit .passage .term:not([data-open]) {white-space:normal}
+.book[data-mode=mark] .study-unit .passage .role-line,
+.book[data-mode=quiz] .study-unit .passage .role-line {display:block;white-space:nowrap}
+.book .column {margin:9px 0;border:1px solid #d7e3db;border-radius:7px;background:#f7f9f6;padding:9px 12px;font-size:14px}
+.book .column summary {cursor:pointer;font-weight:550;color:var(--jade)}
+.book .column a {display:inline-block;margin-block:5px}
+.book .column img {width:100%;display:block;max-width:800px;margin:10px auto}
+.book[data-mode=quiz] .column {display:none}
+.supp-links {display:grid;gap:9px;margin-top:10px}
+#docSelect {display:block;max-width:100%;width:100%;font:inherit;min-height:42px;border-radius:7px;background:var(--paper);border:1px solid #aabeb4;color:var(--jade)}
+.book .examstem {white-space:pre-line}
+.book .refEntry {text-wrap:pretty}
+.book .refEntry button {margin:3px 4px 2px 0}
+.book .inline-note .rewrite i {white-space:nowrap}
+.book .inline-note .good p {text-wrap:pretty}
+.book .examining .inline-note {min-width:0}
+.book .study-unit .passage .essential {font-weight:700}
+.book .quiet .original-paragraph .passage {color:#6b746f}
+.book:not([data-mode=mark]) .quiet .original-paragraph .passage{color:#34423f}
+.book .original-paragraph.subhead .passage {color:#35453f}
+@media(max-width:760px){
+  .book .desk-title {display:none}
+  .book .spread article {padding:15px 16px}
+  .book .file-head {margin-bottom:14px;padding-bottom:11px}
+  .book .file-head h2{font-size:20px}
+  .book .file-head :is(small,p,a){font-size:12px}
+  .book .original-paragraph.subhead {font-size:16px}
+  .book #sheets .spread .line .topic {font-size:15.5px}
+  .book .paper-nav .readHint button {font-size:12px}
+  #docTabs {gap:4px;grid-template-columns:1.23fr repeat(3,1fr)}
+  #docTabs button {font-size:12.5px}
+  .book .row h1{font-size:clamp(19px,5.65vw,25px)}
+  .book .spread .line small {font-size:12px}
+  .book .spread .inline-note .rewrite p {line-height:1.65}
+}
+@media(max-width:680px){
+  #quick .speed-header h1 {font-size:clamp(15px,4.75vw,21px);letter-spacing:0}
+  #quick .speed-links {gap:0 14px}
+  #quick .speed-links button {font-size:13px}
+  #quick .fact {padding-block:8px;min-height:43px}
+  #quick .fact-pair {column-gap:6px;row-gap:2px}
+  #quick .fact-answer {font-size:17px;line-height:1.55}
+  #quick .pair-table {font-size:16px;column-gap:6px;line-height:1.68}
+  #quick .paired .fact-answer:has(.pair-table)::before {display:none}
+  #quick .paired .fact-answer:has(.pair-table) {width:100%}
+  #quick .paired .fact-cue {font-size:14.5px}
+  #quick .fact-extra .fact-trap {font-size:14px}
+}
+@media(max-width:360px) {
+  #quick .pair-table {font-size:15px;column-gap:4px}
+  #quick .fact-answer {font-size:16px}
+  #quick .speed-links {gap:0 8px}
+  #quick .speed-links button {font-size:11.5px}
+  .book .spread article {padding:13px 11px}
+  .book .role-line {font-size:16px}
+  .book .passage.roles {min-width:0}
+  #docTabs button {font-size:11.5px}
+}
+@media(max-height:680px) and (max-width:460px) {
+  .book[data-mode=mark] .study-unit.examining .passage {font-size:17px;line-height:1.66}
+  .book .spread .inline-note .rewrite p {font-size:14px;line-height:1.5}
+}
+.book .pair-table {display:inline-grid;grid-template-columns:auto auto auto;column-gap:6px;align-items:baseline;max-width:100%;vertical-align:top}
+.book .pair-row {display:contents}
+.book .pair-row .essential {white-space:nowrap}
+.book .pair-row .arr {font-size:14px}
+.book .inline-note .pair-table {font-size:15px;line-height:1.68}
+.book .study-unit[data-point="3"] .passage [data-pair="0"] em {font-weight:inherit}
+@media(max-width:360px){.book .inline-note .pair-table{font-size:13px;column-gap:4px}}
+@media(max-width:325px){.book .inline-note .pair-table{font-size:12.5px;column-gap:3px}}
+.book[data-mode=mark] .meaning {white-space:nowrap}
+.book .column {scroll-margin-top:calc(var(--barheight) + 14px)}
+.book .column summary:after{content:"查看原表";float:right;font-size:12px;color:var(--muted);padding-block:2px}
+.book .column[open] summary:after{content:"收起"}
+@media (max-width:370px) {
+  .book .column summary:after {display:none}
+}
+@media (min-width:365px) and (max-width:680px) {
+  #quick .speed-row[data-ordinal="3"] .fact-pair:has(.pair-table) {
+    display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center;
+  }
+  #quick .speed-row[data-ordinal="3"] .fact-pair:has(.pair-table) .fact-answer {grid-column:2}
+  #quick .speed-row[data-ordinal="3"] .fact-pair:has(.pair-table) .pair-table {column-gap:4px}
+  #quick .speed-row[data-ordinal="3"] .fact-pair:has(.pair-table) .fact-cue {font-size:14px}
+  #quick .fact{padding-block:7px}
+  #quick .speed-group h2{padding-block:4px}
+}
+
+/* 主题索引只用于导航，不额外给普通段落加标签。 */
+.quick-nav {display:grid;grid-template-columns:repeat(4,1fr);width:100%;margin-top:13px;gap:6px}
+.quick-nav button {font:600 14px/1.6 "PingFang SC",system-ui,sans-serif;background:#fcfcf9;border:1px solid #cbd9cf;border-radius:7px;color:#275b50;padding:6px 0}
+.quick-nav button:hover,.quick-nav button:focus-visible{background:#e3eee7}
+#quick #tenList {margin-top:9px}
+.book .figure-head {display:flex;gap:8px;align-items:center;justify-content:space-between;color:#476958;font-size:13px;font-weight:600;margin:15px 1px 5px}
+.book .figure-head button {font-size:13px;color:var(--jade);padding:4px}
+.book[data-mode=plain] .figure-note, .book[data-mode=quiz] .figure-head button {display:none}
+.book .figure-note .passage {font:500 var(--reading-size)/1.8 var(--serif)}
+.book .figure-note .study-unit {margin-top:4px}
+.book[data-mode=mark] .figure-note .term em {font-weight:inherit; color:inherit;background:transparent;border:0}
+.book .with-and .arr,#quick .with-and .arr {font-size:0}
+.book .with-and .arr::before,#quick .with-and .arr::before{content:"和";font-size:15px}
+@media(max-width:380px){
+ .quick-nav {margin-top:8px;gap:4px}
+ .quick-nav button{font-size:13px}
+ #quick .speed-actions{gap:3px}
+ #quick .speed-tabs button {padding-inline:7px}
+ #quick .fact .fact-answer, #quick .fact .fact-cue{min-width:0;max-width:100%}
+}
+@media (max-width:360px) and (max-height:620px) {
+  .book[data-mode=mark] .study-unit.long-context.examining .passage {font-size:16px;line-height:1.5}
+  .book[data-mode=mark] .study-unit.long-context.examining .inline-note {margin-top:5px;padding-top:7px}
+  .book[data-mode=mark] .long-context .note-actions {margin-top:5px}
+}
+/* 解释先讲政策起作用的原因，题例和对照材料置后。 */
+.policy-explanation {
+  text-align:left; text-indent:0; letter-spacing:0;
+  font:400 16px/1.82 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  color:#253d34; padding-block:1px 5px;
+  overflow-wrap:anywhere;
+}
+.policy-explanation .policy-part {margin:10px 0 13px}
+.policy-explanation .policy-part:first-child {margin-top:4px}
+.policy-explanation .policy-part h4,.policy-explanation .policy-test h4 {
+  font:650 1em/1.58 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  margin:0 0 4px;color:#17594f; text-wrap:pretty; letter-spacing:0
+}
+.policy-explanation .policy-part p,.policy-explanation .policy-test p {
+  font:inherit; color:inherit; margin:0; text-align:left; text-indent:0; line-break:strict
+}
+.policy-explanation .policy-test {background:#f3f5f1;border-left:3px solid #86b3a4;padding:9px 12px;margin:12px 0 9px;border-radius:0 6px 6px 0}
+.policy-explanation .policy-test h4 {font-size:.92em}
+.policy-explanation .study-links {margin:8px 0 0;gap:2px 14px;line-height:1.7}
+.policy-explanation .study-links a {font-weight:500;font-size:13px;color:#296553;padding-block:3px}
+#quick .policy-explanation .policy-test {background:#edf3ed}
+@media(max-width:760px){
+ .policy-explanation {font-size:15px;line-height:1.76}
+ .policy-explanation .policy-part {margin:9px 0 12px}
+ .policy-explanation .policy-test{padding:8px 10px}
+ .policy-explanation .study-links{gap:3px 12px}
+}
+
+/* 小屏上给专题名留出足够宽度，保留行测返回入口。 */
+#quick .speed-header h1 {min-width:0;text-wrap:balance;margin-inline:auto}
+@media(max-width:415px){
+ #quick .speed-header h1{font-size:clamp(14px,4.1vw,17px);letter-spacing:0}
+}
+@media(max-width:365px){
+ #quick .speed-header{gap:4px}
+ #quick .speed-header h1{font-size:14px}
+ #quick .return-home,#quick .speed-header button{font-size:12px}
+}

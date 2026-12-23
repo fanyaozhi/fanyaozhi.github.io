@@ -186,6 +186,15 @@ const Politics = (() => {
             <a href="./health/#point5">D 公共卫生体系</a>
           </div>
         </div>` : ""}
+        ${l.number === 8 ? `<div class="pol-callout pol-backread">
+          <a href="./economy/">《扩大内需、就业优先与宏观政策》核心速背</a>
+          <div class="pol-links pol-option-links">
+            <a href="./economy/#point10">A 培训分工</a>
+            <a href="./economy/#point13">B 零工服务</a>
+            <a href="./economy/#point11">C 常住地服务</a>
+            <a href="./economy/#point12">D 清单层级</a>
+          </div>
+        </div>` : ""}
         ${l.number === 10 ? `<div class="pol-callout pol-backread">
           <a href="./emergency/">《防灾减灾救灾与应急管理》核心速背</a>
           <div class="pol-links pol-option-links">
@@ -193,6 +202,13 @@ const Politics = (() => {
             <a href="./emergency/#point10">B 环境应急</a>
             <a href="./emergency/#point6">C 资源下沉</a>
             <a href="./emergency/#point2">D 设防对象</a>
+          </div>
+        </div>` : ""}
+        ${l.number === 15 ? `<div class="pol-callout pol-backread">
+          <a href="./economy/">《扩大内需、就业优先与宏观政策》核心速背</a>
+          <div class="pol-links pol-option-links">
+            <a href="./economy/#point15">① 再贷款额度与利率</a>
+            <a href="./economy/#point14">② 财政科技支出</a>
           </div>
         </div>` : ""}
         ${hint ? `<p class="pol-cue">选项 ${esc(pick)}　${esc(hint)}${l.mode === "count" ? "只凭项数无法确定哪句判错，可到“判断练习”逐句核对。" : ""}</p>` : ""}
