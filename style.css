@@ -1107,6 +1107,30 @@ kbd {
 .explanation {
   margin-top: 20px;
 }
+.explanation figure {
+  margin: 16px 0;
+  font-size: calc(var(--size) - 1px);
+  line-height: 1.6;
+}
+.explanation figcaption {
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.explanation .short-table {
+  min-width: 0;
+  text-align: left;
+}
+.explanation .short-table :is(th, td) {
+  padding: 7px 0.55em;
+  white-space: normal;
+  text-wrap: pretty;
+}
+.explanation .short-table tr > :first-child:nth-last-child(3),
+.explanation .short-table tr > :nth-child(3) {
+  width: 1%;
+  white-space: nowrap;
+  text-align: center;
+}
 .explanation .review-note {
   color: #b4232d;
 }

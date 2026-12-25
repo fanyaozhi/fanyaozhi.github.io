@@ -280,18 +280,26 @@
       [prior.wrong + (g?.right === false ? 1 : 0), "累计答错"],
     ]);
   }
+  function analysisBody(q) {
+    // 解析中的表格沿用阅读材料的标题和制表符格式，普通解析保留原来的换行。
+    const blocks = q.analysis.includes("\t") ? q.analysis.split("\n\n") : [q.analysis];
+    return blocks.map((block) => {
+      if (/^表\d+ /.test(block) && block.includes("\t")) return materialBody(block, q.id);
+      const text = esc(block)
+        .replace(/^【(?:具体错因|注意事项)】.+$/gm, '<strong class="red review-note">$&</strong>')
+        .replace(/^(?:【速算笔记】.+|【考场速算】)$/gm, '<strong class="red">$&</strong>')
+        .replace(/^【常规算法】$/gm, "<strong>$&</strong>");
+      return `<p class="prose">${text}</p>`;
+    }).join("");
+  }
   function explain(q, s) {
     const id = q.id, m = marked(q), order = s.order[id];
     const errorType = q.subject === "资料分析" && analysisErrors.includes(q.chapter);
     const topics = unique([...(errorType ? [] : [q.chapter]), ...(q.tags || [])]);
-    const analysis = esc(q.analysis)
-      .replace(/^【(?:具体错因|注意事项)】.+$/gm, '<strong class="red review-note">$&</strong>')
-      .replace(/^(?:【速算笔记】.+|【考场速算】)$/gm, '<strong class="red">$&</strong>')
-      .replace(/^【常规算法】$/gm, "<strong>$&</strong>");
     return `<div class="explanation">
       ${answerStats(q, s)}
       <div class="row spread"><h3>解析</h3>${button("master", icon("tick") + (m.mastered ? "已掌握" : "标为掌握"), m.mastered ? "green" : "quiet", attr("id", id))}</div>
-      <p class="prose">${analysis}</p>
+      ${analysisBody(q)}
       ${q.optionAnalysis ? [...order].map((key, i) => (q.optionAnalysis[key] ? `<div class="why"><b class="${q.answer.includes(key) ? "green" : ""}">${"ABCDEFGH"[i]}</b>${esc(q.optionAnalysis[key])}</div>` : "")).join("") : ""}
       ${q.trap ? `<div class="trap"><b>易错点</b>${esc(q.trap)}</div>` : ""}
       ${q.legalBasis ? meta("依据", q.legalBasis) : ""}
