@@ -1123,13 +1123,19 @@ kbd {
 .explanation .short-table :is(th, td) {
   padding: 7px 0.55em;
   white-space: normal;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
-.explanation .short-table tr > :first-child:nth-last-child(3),
-.explanation .short-table tr > :nth-child(3) {
+.explanation .short-table tr:has(> :nth-child(3)) {
+  text-align: center;
+}
+.explanation .short-table tr > :first-child:nth-last-child(3) {
   width: 1%;
   white-space: nowrap;
-  text-align: center;
+}
+@media (max-width: 440px) {
+  .explanation .short-table tr:has(> :nth-child(3)) > * {
+    padding-inline: 0.24em;
+  }
 }
 .explanation .review-note {
   color: #b4232d;
