@@ -875,6 +875,100 @@ main {
   top: 0;
   right: 4px;
 }
+.figure-link {
+  font-size: 14px;
+  min-height: 40px;
+}
+.figures main {
+  max-width: 900px;
+}
+.figure-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.figure-tabs button {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 3px;
+  min-height: 44px;
+  font-size: 14px;
+}
+.figure-tabs span {
+  font-variant-numeric: tabular-nums;
+  color: var(--sub);
+}
+.figure-tabs button[aria-pressed=true] {
+  border-color: var(--blue);
+  background: var(--sky);
+  color: var(--blue);
+  font-weight: 600;
+}
+.figure-tabs button[aria-pressed=true] span {
+  color: inherit;
+}
+.diagram-question {
+  container-type: inline-size;
+}
+.figure-zoom {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 14px auto;
+  cursor: zoom-in;
+}
+.figure-zoom .question-figure {
+  max-width: 580px;
+  margin: auto;
+}
+.stem .figure-zoom .question-figure {
+  max-height: 270px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+.diagram-question .option-text .question-figure {
+  max-width: 106px;
+  border-radius: 5px;
+}
+.diagram-question .option {
+  border: 1px solid var(--line);
+  align-items: center;
+}
+.diagram-question .option.correct {
+  border-color: var(--green);
+}
+.diagram-question .option.wrong {
+  border-color: var(--red);
+}
+.diagram-question .explanation {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.diagram-question .explanation .prose + .why {
+  margin-top: 16px;
+}
+@container (min-width: 480px) {
+  .diagram-question .options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (min-width: 635px) {
+  .diagram-question .options:has(.question-figure) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .subject:has(.figure-link) .remain {
+    display: none;
+  }
+  .figure-link {
+    margin-left: auto;
+    font-size: 13px;
+  }
+}
 .letter {
   flex-shrink: 0;
   display: grid;

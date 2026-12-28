@@ -227,11 +227,15 @@
   // 图形题仅允许引用题库内的 PNG，其他内容一律按普通文本处理。
   const localFigure = (line) =>
     /^!\[([^\]\r\n]+)\]\((question-bank\/figures\/[\w-]+\/[\w-]+\.png)\)$/.exec(line);
-  function questionText(value, compact = false) {
+  const isFigure = (q) => q.subject === "判断推理" && q.chapter === "图形推理";
+  const figureNumber = (q, i) => q.source?.match(/^图推专项第(\d+)题/)?.[1] || String(i + 1);
+  function questionText(value, compact = false, zoom = false) {
     return value.split("\n").map((line) => {
       const image = localFigure(line);
       if (!image) return esc(line);
-      return compact ? "" : `<img class="question-figure" src="./${image[2]}" alt="${esc(image[1])}">`;
+      if (compact) return "";
+      const img = `<img class="question-figure" src="./${image[2]}" alt="${esc(image[1])}">`;
+      return zoom ? `<a class="figure-zoom" href="./${image[2]}" target="_blank" rel="noopener" title="查看大图">${img}</a>` : img;
     }).join("\n").trimEnd();
   }
   function choices(q, s, review) {
@@ -281,6 +285,11 @@
     ]);
   }
   function analysisBody(q) {
+    if (isFigure(q)) {
+      return q.analysis.split("\n").map((line) =>
+        localFigure(line) ? questionText(line, false, true) : `<p class="prose">${esc(line)}</p>`
+      ).join("");
+    }
     // 解析中的表格沿用阅读材料的标题和制表符格式，普通解析保留原来的换行。
     const blocks = q.analysis.includes("\t") ? q.analysis.split("\n\n") : [q.analysis];
     return blocks.map((block) => {
@@ -297,8 +306,8 @@
     const errorType = q.subject === "资料分析" && analysisErrors.includes(q.chapter);
     const topics = unique([...(errorType ? [] : [q.chapter]), ...(q.tags || [])]);
     return `<div class="explanation">
-      ${answerStats(q, s)}
-      <div class="row spread"><h3>解析</h3>${button("master", icon("tick") + (m.mastered ? "已掌握" : "标为掌握"), m.mastered ? "green" : "quiet", attr("id", id))}</div>
+      ${page === "figures" ? "" : answerStats(q, s)}
+      <div class="row spread"><h3>${page === "figures" ? "答案 " + esc(q.answer) + " · " + esc(q.tags?.[0] || q.chapter) : "解析"}</h3>${button("master", icon("tick") + (m.mastered ? "已掌握" : "标为掌握"), m.mastered ? "green" : "quiet", attr("id", id))}</div>
       ${analysisBody(q)}
       ${q.optionAnalysis ? [...order].map((key, i) => (q.optionAnalysis[key] ? `<div class="why"><b class="${q.answer.includes(key) ? "green" : ""}">${"ABCDEFGH"[i]}</b>${esc(q.optionAnalysis[key])}</div>` : "")).join("") : ""}
       ${q.trap ? `<div class="trap"><b>易错点</b>${esc(q.trap)}</div>` : ""}
@@ -438,6 +447,7 @@
               <span class="sub-text"><b>${esc(sub)}</b><small>${topics.length} ${byError ? "类错因" : "个章节"} · 共 ${items.length} 题</small></span>
               ${icon("down", 15)}</button>
               <span class="remain">待练 ${count} 题</span>
+              ${items.some(isFigure) ? button("figures", "图推解析", "blue figure-link") : ""}
               ${button("subject", "练习" + icon("right", 14), "mini", attr("sub", sub))}
             </div>
             ${selectedSubject === sub ? `<div class="chapter-list">${topics.map((topic) => chapterButton(sub, items, topic)).join("")}</div>` : ""}
@@ -599,14 +609,14 @@
     const material = q.material
       ? `<aside class="material"><b>阅读材料</b><div class="prose">${materialBody(q.material, i)}</div></aside>`
       : "";
-    return `<article class="card question ${i === s.index ? "active" : ""} ${fixed ? (g ? (g.right ? "right-q" : "bad-q") : "skipped") : ""}" id="q-${i}" data-index="${i}">
+    return `<article class="card question ${isFigure(q) ? "diagram-question" : ""} ${i === s.index ? "active" : ""} ${fixed && page !== "figures" ? (g ? (g.right ? "right-q" : "bad-q") : "skipped") : ""}" id="q-${i}" data-index="${i}">
       <header class="row spread">
-        <div class="row identifier"><strong>${pad(i + 1)}</strong><span class="q-type">${Quiz.types[q.type]}</span><span class="subject-label">${esc(q.subject)}</span></div>
+        <div class="row identifier"><strong>${page === "figures" ? pad(figureNumber(q, i)) : pad(i + 1)}</strong><span class="q-type">${Quiz.types[q.type]}</span><span class="subject-label">${esc(q.subject)}</span></div>
         ${controls(id, annotated && fixed)}
       </header>
       ${annotated ? politics.sheet(q, s, choices(q, s, review), fixed ? answerStats(q, s) : "") +
         (fixed && marked(q).note ? meta("笔记", marked(q).note) : "") : `<div class="content ${material && state.prefs.split ? "split" : ""}">
-        ${material}<section><div class="stem">${questionText(q.stem)}</div>
+        ${material}<section><div class="stem">${questionText(q.stem, false, isFigure(q))}</div>
         ${choices(q, s, review)}
         ${fixed ? explain(q, s) : ""}</section>
       </div>`}
@@ -676,6 +686,24 @@
       <div class="mobile-dock">${button("sheet", icon("grid", 17) + "答题卡 " + (n + 1) + "/" + s.ids.length, "blue")}
         ${button("pause", icon("pause", 16) + `<span data-timer>${clock(Quiz.summary(s).ms)}</span>`)}
         ${button("end", "交卷", "btn primary")}</div>`;
+  }
+  function figuresView() {
+    // 复盘只借用原题卡片和选项顺序，不读取或替换正在计分的练习。
+    const items = bank.filter(isFigure);
+    const id = location.hash.split("/")[1];
+    const s = Quiz.create(items, "图形推理");
+    s.index = Math.max(0, s.ids.indexOf(id));
+    const tabs = items.map((q, i) => button("figures",
+      `<span>${pad(figureNumber(q, i))}</span>${esc(q.tags?.[0] || q.chapter)}`,
+      "", attr("id", q.id) + ` aria-pressed="${i === s.index}"`
+    )).join("");
+    return `<header class="page-title row spread">
+      <div class="row title-left">${button("home", icon("back", 21), "icon-only", 'aria-label="返回行测"')}
+      <h1>图形推理</h1><small>逐题解析 · 不计分</small></div>
+      ${button("subject", "练习这组", "btn primary", attr("sub", items[0].subject) + " " + attr("chapter", items[0].chapter))}
+    </header>
+    <div class="figure-tabs" role="group" aria-label="选择图推题目">${tabs}</div>
+    ${questionCard(s, s.index, true)}`;
   }
   function reportView() {
     const s = shownReport,
@@ -788,6 +816,7 @@
     dashboard: "",
     home: "xingce",
     politics: "politics",
+    figures: "figures",
     library: "library",
     history: "history",
     practice: "practice",
@@ -801,6 +830,7 @@
     const [key, id] = location.hash.slice(1).split("/");
     const target = Object.keys(routes).find((p) => routes[p] === key) || "dashboard";
     if (target === "politics" && !politics) return "home";
+    if (target === "figures" && !bank.some(isFigure)) return "home";
     if (target === "report" && !shownReport) return "history";
     if (target === "practice" && !state.current) return "home";
     if (studyPages.includes(target) && !book.canOpen(target, id)) return "idioms";
@@ -853,6 +883,7 @@
             dashboard: () => dashboardView({ state, bank, book, group, icon, button, answered }),
             home: homeView,
             politics: () => politics.view(),
+            figures: figuresView,
             practice: practiceView,
             library: libraryView,
             report: reportView,
@@ -892,7 +923,7 @@
       .join("")}</select>`;
   function setup(items, title) {
     if (!items.length) return toast("没有可练习的题目");
-    const ordered = politics && items.every((q) => politics.lessons.has(q.id));
+    const ordered = items.every(isFigure) || (politics && items.every((q) => politics.lessons.has(q.id)));
     proposal = { items, title, ordered };
     const count = items.length,
       p = state.prefs;
@@ -905,7 +936,7 @@
       <p class="hint">逐题练习时，单选与判断即时判分，多选需确认。整组练习在交卷后显示解析。</p>
       ${count > 10 ? field("amount", "练习题量", choice("amount", sizes, ordered ? count : 10)) : ""}
       ${field("layout", "页面布局", choice("layout", { one: "单题切换", list: "纵向列表" }, p.layout))}
-      ${ordered ? '<p class="hint">本卷保留原题选项顺序，方便逐句对照。</p>' :
+      ${ordered ? '<p class="hint">本组保留原题选项顺序，方便对照解析。</p>' :
         field("shuffle", "打乱选项顺序", check("shuffle", p.shuffle)) +
         '<p class="hint">判断题及依赖选项顺序的题目会保留原序。</p>'}
       ${inProgress() ? '<p class="notice caution">开始新练习会将上一组交卷，已选答案将判分，未答题单独统计。</p>' : ""}
@@ -1135,6 +1166,9 @@
       case "expand":
         selectedSubject = selectedSubject === d.sub ? "" : d.sub;
         render();
+        break;
+      case "figures":
+        go("figures", d.id);
         break;
       case "start": {
         const list = group(d.group).sort(

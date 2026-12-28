@@ -113,3 +113,36 @@ test("题库校验覆盖题号、重复题、答案和分组路径", () => {
   assert.throws(() => Q.files({ files: ["../secret.json"] }));
   assert.equal(Q.files({ files: ["question-bank/学科/章节-01.json"] }).length, 1);
 });
+test("图推专项原图、选项和题下图解一一对应，开启乱序后仍按原序判分", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const { bank } = require("./check-questions.cjs");
+  const expected = {
+    "TP-GS2024-72": "C", "TP-ZJ2026C-68": "D", "TP-QH2024-72": "C",
+    "TP-TJ2025-68": "B", "TP-SH2025B-63": "D", "TP-XJ2025-68": "B",
+  };
+  const rows = bank.filter((q) => Object.hasOwn(expected, q.id));
+  assert.equal(rows.length, Object.keys(expected).length);
+  const state = fresh();
+  state.current = Q.create(rows, "图形推理", "each", true);
+  for (const q of rows) {
+    assert.equal(q.chapter, "图形推理");
+    assert.equal(q.shuffle, false);
+    assert.equal(state.current.order[q.id], "ABCD");
+    const base = q.id.slice(3).toLowerCase();
+    const checkImage = (text, kind) => {
+      const file = "question-bank/figures/reasoning/" + base + "-" + kind + ".png";
+      const lines = text.split("\n").filter((s) => s.startsWith("!["));
+      assert.equal(lines.length, 1);
+      assert.ok(lines[0].endsWith("](" + file + ")"));
+      const bytes = fs.readFileSync(path.join(__dirname, file));
+      assert.equal(bytes.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+    };
+    checkImage(q.stem, "stem");
+    checkImage(q.analysis, "answer");
+    if (!q.stem.includes("分为两类")) q.options.forEach((o, i) => checkImage(o, "abcd"[i]));
+    assert.deepEqual(Object.keys(q.optionAnalysis), [..."ABCD"]);
+    answer(state, q, expected[q.id]);
+    assert.equal(state.current.grades[q.id].right, true);
+  }
+});
