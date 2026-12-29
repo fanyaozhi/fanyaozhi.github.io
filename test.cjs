@@ -120,6 +120,7 @@ test("图推专项原图、选项和题下图解一一对应，开启乱序后�
   const expected = {
     "TP-GS2024-72": "C", "TP-ZJ2026C-68": "D", "TP-QH2024-72": "C",
     "TP-TJ2025-68": "B", "TP-SH2025B-63": "D", "TP-XJ2025-68": "B",
+    "TP-ZJ2025C-67": "A",
   };
   const rows = bank.filter((q) => Object.hasOwn(expected, q.id));
   assert.equal(rows.length, Object.keys(expected).length);
